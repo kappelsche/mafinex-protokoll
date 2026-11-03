@@ -6,7 +6,7 @@
 <title>Rückgabe-Protokoll – MAFINEX Technologiezentrum</title>
 <style media="print">
   /* Unterdrückt Browser-Kopf-/Fußzeilen soweit möglich */
-  @page { margin: 12mm 10mm; size: A4 portrait; }
+  @page { margin: 0; size: A4 portrait; }
 </style>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
@@ -29,6 +29,8 @@
 
   /* HEADER */
   header { background: var(--black); }
+  .pf-top, .pf-bot { display: none; }
+  .kt-ue .kc-r { display: none; }
   .hdr-inner { max-width: 980px; margin: 0 auto; padding: 26px 24px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
   .hdr-left  { display: flex; flex-direction: column; gap: 14px; }
   .hdr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -275,9 +277,23 @@
   /* PRINT */
   @media print {
     @page {
-      margin: 14mm 12mm 12mm 12mm;
+      margin: 0;
       size: A4 portrait;
     }
+    html, body { margin: 0 !important; padding: 0 !important; }
+    /* Seitenrand statt @page-Rand: Kopf-/Fußzeile des Browsers (URL, Datum, Seitenzahl) bleibt so leer */
+    .pf { display: table !important; width: calc(100% - 24mm) !important; margin: 0 12mm !important; }
+    .pf-top { display: table-header-group !important; }
+    .pf-top > div { height: 13mm; }
+    .pf-main { display: table-row-group !important; }
+    .pf-bot { display: table-footer-group !important; }
+    .pf-bot > div { height: 12mm; }
+    .hdr-badge { display: none !important; }
+    .hdr-addr { color: rgba(255,255,255,.7) !important; }
+    input::placeholder, textarea::placeholder { color: transparent !important; }
+    #protokolltyp { -webkit-appearance: none !important; appearance: none !important; padding-right: 0 !important; text-overflow: clip !important; }
+    .meta-grid .field:first-child { flex: 1.5 1 0 !important; }
+    .meta-grid input[type="date"] { text-align: left !important; }
 
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 
@@ -476,6 +492,7 @@
 </head>
 <body>
 
+<div class="pf"><div class="pf-top"><div></div></div><div class="pf-main">
 <!-- HEADER -->
 <header>
   <div class="hdr-inner">
@@ -622,8 +639,8 @@
       <span class="hint-small">Zeigt zuerst nur Schlüssel, die zu den gewählten Zylindern passen (aufsteigend sortiert). Schlüsselanzahl wählbar.</span>
     </div>
     <div class="scroll-x">
-      <table class="dyn-table">
-        <thead><tr><th>#</th><th>Schlüssel-Nr.</th><th>Verwendungszweck</th><th>Anz.</th><th>Mitarbeiter</th><th>Ausgabe</th><th>Datum</th><th>Zurück</th><th>Verlust</th><th></th></tr></thead>
+      <table class="dyn-table" id="keyTable">
+        <thead><tr><th>#</th><th>Schlüssel-Nr.</th><th>Verwendungszweck</th><th>Anz.</th><th>Mitarbeiter</th><th>Ausgabe</th><th class="kc-r">Rückgabe</th><th class="kc-r">Zurück</th><th class="kc-r">Verlust</th><th></th></tr></thead>
         <tbody id="keyBody"></tbody>
       </table>
     </div>
@@ -762,6 +779,7 @@
     <span>mafinex.next-mannheim.de</span>
   </div>
 </div>
+</div><div class="pf-bot"><div></div></div></div>
 
 <!-- AUSWAHL-FENSTER -->
 <div class="modal-overlay" id="pickerModal" role="dialog" aria-modal="true" aria-labelledby="pkTitle" onclick="if(event.target===this)closePicker()">
@@ -1037,12 +1055,12 @@ function renderKeys() {
       <td style="text-align:center;"><input type="number" value="${esc(d.anz == null ? '1' : d.anz)}" min="1" style="width:56px;text-align:center;" onchange="keyRows[${i}].anz=this.value;updateCylCounts()" /></td>
       <td><input type="text" value="${esc(d.ma)}"       placeholder="Name"      onchange="keyRows[${i}].ma=this.value" /></td>
       <td><input type="date" value="${esc(d.ausgabe)}"                           onchange="keyRows[${i}].ausgabe=this.value" /></td>
-      <td><input type="date" value="${esc(d.rueckgabe)}"                         onchange="keyRows[${i}].rueckgabe=this.value;updateProgress();" /></td>
-      <td style="white-space:nowrap;">
+      <td class="kc-r"><input type="date" value="${esc(d.rueckgabe)}"                         onchange="keyRows[${i}].rueckgabe=this.value;updateProgress();" /></td>
+      <td class="kc-r" style="white-space:nowrap;">
         <button class="bef-btn ${d.status==='zurück'?'is-ok':''}"
           onclick="setKeyStatus(${i},'zurück')">✓ Zurück</button>
       </td>
-      <td style="white-space:nowrap;">
+      <td class="kc-r" style="white-space:nowrap;">
         <button class="bef-btn ${d.status==='verlust'?'is-lose':''}"
           onclick="setKeyStatus(${i},'verlust')">✕ Verlust</button>
       </td>
@@ -1689,6 +1707,7 @@ function updateTitle() {
   const typ = document.getElementById('protokolltyp').value;
   document.getElementById('hdrDocTitle').textContent = typ;
   const kind = typ === 'Übergabe-Protokoll' ? 'Übergabe' : (typ === 'Rückgabe-Protokoll' ? 'Rückgabe' : '');
+  const kt = document.getElementById('keyTable'); if (kt) kt.classList.toggle('kt-ue', typ === 'Übergabe-Protokoll');
   const keyTitle = document.getElementById('keySecTitle');
   if (keyTitle) keyTitle.textContent = kind ? 'Schlüssel-' + kind : 'Schlüssel';
   const bkTitle = document.getElementById('bkSecTitle');
