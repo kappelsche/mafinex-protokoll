@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rückgabe-Protokoll – MAFINEX Technologiezentrum</title>
+<style media="print">
+  /* Unterdrückt Browser-Kopf-/Fußzeilen soweit möglich */
+  @page { margin: 0; size: A4 portrait; }
+</style>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --black:    #111111;
+    --dark:     #3a3a3a;
+    --mid:      #6b6b6b;
+    --light:    #c8c8c8;
+    --rule:     #e2e2e2;
+    --bg:       #f5f5f5;
+    --white:    #ffffff;
+    --green:    #1a7f4e;
+    --green-bg: #edf6f1;
+    --red:      #c0392b;
+    --red-bg:   #fdf0ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--black); font-size: 14px; line-height: 1.55; }
+
+  /* HEADER */
+  header { background: var(--black); }
+  .pf-top, .pf-bot { display: none; }
+  .kt-ue .kc-r { display: none; }
+  .hdr-inner { max-width: 980px; margin: 0 auto; padding: 26px 24px 22px; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .hdr-left  { display: flex; flex-direction: column; gap: 14px; }
+  .hdr-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .hdr-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+  .hdr-title    { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+  .hdr-badge    { border: 1px solid rgba(255,255,255,.22); border-radius: 3px; padding: 5px 12px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+  .hdr-addr     { font-size: 10px; color: rgba(255,255,255,.35); text-align: right; line-height: 1.7; }
+  #prog-strip { height: 3px; background: rgba(255,255,255,.1); }
+  #prog-bar   { height: 3px; background: #fff; width: 0%; transition: width .35s ease; }
+
+  /* LAYOUT */
+  .container { max-width: 980px; margin: 0 auto; padding: 26px 20px 80px; }
+
+  /* NOTICE */
+  .notice      { border-left: 3px solid var(--black); background: var(--white); padding: 12px 17px; font-size: 13px; color: var(--dark); margin-bottom: 22px; border-radius: 0 4px 4px 0; }
+  .done-banner { display: none; border-left: 3px solid var(--green); background: var(--green-bg); padding: 12px 17px; font-size: 13px; font-weight: 700; color: var(--green); margin-bottom: 22px; border-radius: 0 4px 4px 0; }
+  .done-banner.show { display: block; }
+
+  /* SECTION LABEL */
+  .sec-label { display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; padding-bottom: 9px; border-bottom: 1.5px solid var(--black); }
+  .sec-num  { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--mid); min-width: 22px; }
+  .sec-label h2 { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--black); }
+  .sec-ico  { margin-left: auto; font-size: 15px; }
+
+  /* CARD */
+  .card      { background: var(--white); border: 1px solid var(--rule); border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
+  .card-body { padding: 18px 20px 20px; }
+
+  /* META FIELDS */
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 13px; }
+  .field label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mid); margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--rule); border-radius: 4px; padding: 8px 10px;
+    font-size: 13.5px; font-family: 'Inter', sans-serif; color: var(--black);
+    background: var(--white); outline: none; transition: border-color .15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--black); }
+
+  /* SCROLL */
+  .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* ── CHECKLIST TABLE (rooms as columns, with editable headers) ── */
+  .check-table { border-collapse: collapse; }
+  .check-table thead tr.room-header-row { background: var(--bg); }
+
+  /* Fixed label columns */
+  .check-table th.th-nr    { width: 28px; text-align: left; padding: 8px 4px; }
+  .check-table th.th-label { min-width: 200px; text-align: left; padding: 8px 8px; }
+  .check-table th.th-room  { min-width: 110px; padding: 4px 4px 0; vertical-align: top; }
+  .check-table th.th-add   { width: 42px; padding: 4px; vertical-align: middle; }
+
+  .col-meta { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--mid); }
+
+  /* Room name input inside TH */
+  .room-th-inner { display: flex; flex-direction: column; align-items: center; gap: 3px; padding-bottom: 6px; border-bottom: 1.5px solid var(--rule); }
+  .room-name-inp {
+    width: 100%; border: 1px solid transparent; border-radius: 3px;
+    padding: 4px 6px; font-size: 11px; font-weight: 700; font-family: 'Inter', sans-serif;
+    color: var(--black); text-align: center; background: transparent; outline: none;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .room-name-inp:focus  { border-color: var(--black); background: var(--white); }
+  .room-name-inp:hover  { border-color: var(--rule); }
+  .room-del-col {
+    background: none; border: none; cursor: pointer; color: var(--light);
+    font-size: 14px; line-height: 1; padding: 1px 3px; transition: color .12s;
+  }
+  .room-del-col:hover { color: var(--red); }
+
+  /* Add-column button */
+  .add-col-btn {
+    background: none; border: 1.5px dashed var(--rule); border-radius: 4px;
+    cursor: pointer; color: var(--mid); font-size: 16px; font-weight: 700;
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+    transition: all .15s; font-family: 'Inter', sans-serif;
+  }
+  .add-col-btn:hover { border-color: var(--black); color: var(--black); }
+
+  /* Body rows */
+  .check-table tbody tr  { border-bottom: 1px solid var(--rule); }
+  .check-table tbody tr:hover { background: var(--bg); }
+  .check-table tbody tr:last-child { border-bottom: none; }
+  .check-table td        { padding: 6px 6px; vertical-align: middle; }
+  .check-table td.td-nr  { color: var(--light); font-size: 10px; font-weight: 700; }
+  .check-table td.td-lbl { font-size: 13px; font-weight: 500; padding: 6px 8px; }
+  .check-table td.td-val { text-align: center; }
+
+  /* STATUS BUTTONS */
+  .sg  { display: flex; gap: 2px; justify-content: center; }
+  .sb  {
+    border: 1px solid var(--rule); border-radius: 3px; background: var(--white);
+    color: var(--mid); font-size: 11px; font-weight: 700; padding: 4px 7px;
+    cursor: pointer; transition: all .12s; font-family: 'Inter', sans-serif;
+  }
+  .sb:hover        { border-color: var(--black); color: var(--black); }
+  .sb.ok           { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .sb.nok          { background: var(--red-bg);   border-color: var(--red);   color: var(--red); }
+  .sb.na           { background: var(--bg); border-color: var(--light); color: var(--mid); }
+
+  /* DEFECT */
+  .defect-ta { width: 100%; border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px; font-size: 13px; font-family: 'Inter', sans-serif; resize: vertical; min-height: 70px; outline: none; }
+  .defect-ta:focus { border-color: var(--black); }
+
+  /* DYNAMIC ROWS (HKV / Strom / Schlüssel) */
+  .add-btn {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    padding: 8px 15px; border: 1.5px dashed var(--rule); border-radius: 4px;
+    background: none; font-size: 12px; font-weight: 700; font-family: 'Inter', sans-serif;
+    color: var(--mid); cursor: pointer; letter-spacing: .04em; transition: all .15s;
+  }
+  .add-btn:hover { border-color: var(--black); color: var(--black); }
+
+  .dyn-table { width: 100%; border-collapse: collapse; }
+  .dyn-table th {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--mid); padding: 8px 10px; border-bottom: 1.5px solid var(--rule);
+    text-align: left; background: var(--bg); white-space: nowrap;
+  }
+  .dyn-table td { padding: 6px 6px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .dyn-table tbody tr:last-child td { border-bottom: none; }
+  .dyn-table input { width: 100%; border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font-size: 13px; font-family: 'Inter', sans-serif; outline: none; min-width: 70px; background: var(--white); }
+  .dyn-table input:focus { border-color: var(--black); }
+  .del-row { background: none; border: none; cursor: pointer; color: var(--light); font-size: 16px; padding: 2px 4px; transition: color .12s; }
+  .del-row:hover { color: var(--red); }
+  .ok-pill { font-size: 11px; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+  /* HKV Befestigung Toggle */
+  .bef-btn {
+    border: 1px solid var(--rule); border-radius: 3px; background: var(--white);
+    color: var(--mid); font-size: 11px; font-weight: 700; padding: 5px 10px;
+    cursor: pointer; transition: all .12s; font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+  }
+  .bef-btn.is-ok   { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .bef-btn.is-lose { background: var(--red-bg);   border-color: var(--red);   color: var(--red); }
+  .empty-row td { padding: 14px 10px; color: var(--mid); font-size: 13px; font-style: italic; }
+
+  /* CHECKBOX */
+  .chk-wrap { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .chk-wrap input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+
+  /* SIGNATURES */
+  .sig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .sig-grid { grid-template-columns: 1fr; } }
+  .sig-box { border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .sig-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 13px; background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .sig-top-lbl { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mid); }
+  .sig-clr { background: none; border: none; cursor: pointer; font-size: 11px; font-weight: 600; color: var(--dark); }
+  .sig-canvas { display: block; width: 100%; height: 140px; background: var(--white); touch-action: none; cursor: crosshair; }
+  .sig-name-row { padding: 7px 13px; font-size: 11px; color: var(--mid); border-top: 1px solid var(--rule); }
+
+  /* ACTIONS */
+  .action-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 11px 20px; border-radius: 4px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1.5px solid transparent; font-family: 'Inter', sans-serif; letter-spacing: .03em; transition: all .15s; }
+  .btn-primary { background: var(--black); color: #fff; border-color: var(--black); }
+  .btn-primary:hover { background: var(--dark); border-color: var(--dark); }
+  .btn-outline { background: var(--white); color: var(--black); border-color: var(--black); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-ghost { background: var(--white); color: var(--mid); border-color: var(--rule); }
+  .btn-ghost:hover { border-color: var(--dark); color: var(--dark); }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--white); border-radius: 8px; padding: 28px; width: min(460px, 90vw); box-shadow: 0 16px 56px rgba(0,0,0,.22); }
+  .modal h3 { font-size: 16px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 16px; }
+  .modal .field { margin-bottom: 12px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* iPad-Hinweis */
+  .ipad-hint { border-left: 3px solid #e67e22; background: #fef9f0; padding: 12px 17px; font-size: 13px; color: #7d4800; margin-top: 14px; border-radius: 0 4px 4px 0; line-height: 1.6; }
+
+  /* FOOTER */
+  .doc-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .doc-footer span { font-size: 11px; color: var(--light); }
+
+
+  /* ── MODULE / UMFANG ── */
+  .mod[hidden] { display: none !important; }
+  .scope { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+  .scope-title { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mid); margin-bottom: 8px; }
+  .scope-presets, .scope-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scope-presets { margin-bottom: 10px; }
+  .pre-btn { border: 1.5px solid var(--black); background: var(--white); color: var(--black); border-radius: 4px; padding: 8px 14px; min-height: 38px; font-size: 12px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; touch-action: manipulation; }
+  .pre-btn:hover { background: var(--bg); }
+  .chip { border: 1px solid var(--rule); background: var(--white); color: var(--mid); border-radius: 4px; padding: 7px 12px; min-height: 36px; font-size: 12px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; touch-action: manipulation; }
+  .chip.on { background: var(--black); border-color: var(--black); color: #fff; }
+  .chip:focus-visible, .pre-btn:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+  .st-group { display: flex; gap: 3px; flex-wrap: nowrap; }
+  .bef-neutral { background: var(--bg); border-color: var(--light); color: var(--dark); }
+  .bk-count { max-width: 320px; margin-bottom: 12px; }
+  .hinw-text { font-size: 12px; color: var(--dark); line-height: 1.6; margin-bottom: 8px; }
+  .hinw-list { font-size: 12px; color: var(--dark); line-height: 1.6; margin: 0 0 12px 20px; }
+  .hinw-chk { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; line-height: 1.45; }
+  .hinw-chk input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--green); flex: none; }
+  .hint-small { font-size: 11px; color: var(--mid); margin-top: 8px; }
+
+  /* ── Bereichs-Kacheln ── */
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .tile { position: relative; text-align: left; border: 1.5px solid var(--rule); background: var(--white); border-radius: 6px; padding: 14px 14px 14px 14px; min-height: 84px; cursor: pointer; font-family: 'Inter', sans-serif; color: var(--black); touch-action: manipulation; transition: border-color .12s, background .12s; }
+  .tile:hover { border-color: var(--mid); }
+  .tile .t-ico { font-size: 20px; line-height: 1; display: block; margin-bottom: 6px; }
+  .tile .t-title { display: block; font-size: 13.5px; font-weight: 800; }
+  .tile .t-sub { display: block; font-size: 11.5px; color: var(--mid); margin-top: 2px; line-height: 1.4; }
+  .tile .t-chk { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border: 1.5px solid var(--light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; }
+  .tile.on { border-color: var(--black); background: #fafafa; box-shadow: inset 0 0 0 1px var(--black); }
+  .tile.on .t-chk { background: var(--black); border-color: var(--black); color: #fff; }
+  .tile:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+  .pk-quick { display: none; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; font-size: 12.5px; color: var(--mid); }
+  .pk-quick input { width: 64px; border: 1px solid var(--rule); border-radius: 4px; padding: 8px; font-size: 16px; text-align: center; font-family: 'Inter', sans-serif; }
+  .pk-quick .chip { border-style: dashed; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #111; color: #fff; padding: 11px 16px; border-radius: 6px; font-size: 13px; line-height: 1.4; z-index: 9999; max-width: 92vw; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+  .umz-new { background: #111 !important; border-color: #111 !important; color: #fff !important; }
+  .umz-arrow { color: var(--light); font-weight: 700; text-align: center; }
+  .umz-sub { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mid); margin: 16px 0 6px; }
+  .umz-sub:first-of-type { margin-top: 4px; }
+  .umz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 4px; }
+  .umz-room { display: flex; gap: 6px; align-items: flex-end; }
+  .umz-room input { flex: 1; }
+  .picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .picker-bar .hint-small { margin: 0; }
+  .pre-btn.primary { background: var(--black); color: #fff; }
+  .pre-btn.primary:hover { background: var(--dark); }
+
+  /* ── Auswahl-Fenster (Räume / Briefkästen) ── */
+  .pk-modal { width: min(660px, 94vw) !important; max-height: 88vh; display: flex; flex-direction: column; padding: 20px !important; }
+  .pk-modal h3 { margin-bottom: 10px !important; }
+  .pk-search { width: 100%; border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px; font-size: 16px; font-family: 'Inter', sans-serif; outline: none; }
+  .pk-search:focus { border-color: var(--black); }
+  .pk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .pk-list { flex: 1; min-height: 180px; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--rule); border-radius: 6px; }
+  .pk-group { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 6px 12px; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mid); border-bottom: 1px solid var(--rule); }
+  .pk-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; min-height: 50px; border: none; border-bottom: 1px solid var(--rule); background: var(--white); cursor: pointer; font-family: 'Inter', sans-serif; color: var(--black); touch-action: manipulation; }
+  .pk-item:last-child { border-bottom: none; }
+  .pk-item.sel { background: var(--green-bg); }
+  .pk-item.done { opacity: .45; cursor: default; }
+  .pk-box { flex: none; width: 22px; height: 22px; border: 1.5px solid var(--mid); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: transparent; }
+  .pk-item.sel .pk-box { background: var(--green); border-color: var(--green); color: #fff; }
+  .pk-item.done .pk-box { background: var(--light); border-color: var(--light); color: #fff; }
+  .pk-txt { flex: 1; min-width: 0; }
+  .pk-t { display: block; font-size: 13.5px; font-weight: 700; }
+  .pk-s { display: block; font-size: 11.5px; color: var(--mid); margin-top: 1px; }
+  .pk-empty { padding: 22px; text-align: center; font-size: 13px; color: var(--mid); }
+  .pk-count { margin-right: auto; font-size: 12px; color: var(--mid); }
+  .modal-footer { align-items: center; }
+  .memo { margin-top: 18px; font-size: 12px; color: var(--mid); }
+  .memo summary { cursor: pointer; font-weight: 600; }
+  .memo p { margin: 8px 0; line-height: 1.55; }
+  .memo .pre-btn { padding: 6px 12px; min-height: 34px; font-size: 11.5px; }
+
+  /* PRINT */
+  @media print {
+    @page {
+      margin: 0;
+      size: A4 portrait;
+    }
+    html, body { margin: 0 !important; padding: 0 !important; }
+    /* Seitenrand statt @page-Rand: Kopf-/Fußzeile des Browsers (URL, Datum, Seitenzahl) bleibt so leer */
+    .pf { display: table !important; width: calc(100% - 24mm) !important; margin: 0 12mm !important; }
+    .pf-top { display: table-header-group !important; }
+    .pf-top > div { height: 13mm; }
+    .pf-main { display: table-row-group !important; }
+    .pf-bot { display: table-footer-group !important; }
+    .pf-bot > div { height: 12mm; }
+    .hdr-badge { display: none !important; }
+    button.bef-btn.umz-act:not(.is-ok):not(.is-lose):not(.zz) { opacity: 1 !important; font-size: 7.5px !important; padding: 1px 6px !important; }
+    .umz-room .no-print { display: none !important; }
+    .umz-sub { font-size: 7.5px !important; margin: 6px 0 3px !important; }
+    .umz-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; }
+    .hdr-addr { color: rgba(255,255,255,.7) !important; }
+    input::placeholder, textarea::placeholder { color: transparent !important; }
+    #protokolltyp { -webkit-appearance: none !important; appearance: none !important; padding-right: 0 !important; text-overflow: clip !important; }
+    .meta-grid .field:first-child { flex: 1.5 1 0 !important; }
+    .meta-grid input[type="date"] { text-align: left !important; }
+
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+    body {
+      background: #fff !important;
+      font-size: 9px !important;
+      line-height: 1.35 !important;
+      color: #111 !important;
+    }
+
+    /* ── Alles ausblenden was nicht ins PDF soll ── */
+    .action-bar, #prog-strip, #prog-bar,
+    .notice, .done-banner,
+    .modal-overlay,
+    .add-btn, .del-row, .add-col-btn, .room-del-col,
+    .sig-clr,
+    .sec-ico,
+    .check-hint { display: none !important; }
+
+    /* ── Layout ── */
+    .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+
+    /* ── Header: kompakt aber erkennbar ── */
+    header { background: #111 !important; padding: 0 !important; }
+    .hdr-inner { padding: 8px 12px !important; gap: 10px !important; }
+    .hdr-left  { gap: 6px !important; }
+    .hdr-title { font-size: 15px !important; letter-spacing: -.01em !important; }
+    .hdr-eyebrow { font-size: 7px !important; }
+    .hdr-badge { font-size: 7px !important; padding: 2px 7px !important; }
+    .hdr-addr  { font-size: 7px !important; line-height: 1.5 !important; }
+
+    /* ── Section labels: nie allein am Seitenende ── */
+    .sec-label {
+      margin: 8px 0 4px !important;
+      padding-bottom: 4px !important;
+      page-break-after: avoid !important;
+      border-bottom: 1px solid #111 !important;
+    }
+    .sec-label h2 { font-size: 8px !important; letter-spacing: .08em !important; }
+    .sec-num { font-size: 7px !important; }
+
+    /* ── Cards: kein Schatten, flach, dicht ── */
+    .card {
+      box-shadow: none !important;
+      border: 1px solid #ddd !important;
+      border-radius: 0 !important;
+      margin-bottom: 5px !important;
+      page-break-inside: auto !important;
+      overflow: visible !important;
+    }
+    .card-body { padding: 6px 8px !important; }
+
+    /* ── Allgemeine Angaben: alle 5 Felder in einer Zeile ── */
+    .meta-grid {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      gap: 0 !important;
+    }
+    .meta-grid .field {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      padding-right: 10px !important;
+      border-right: 1px solid #eee !important;
+      margin-right: 10px !important;
+    }
+    .meta-grid .field:last-child { border-right: none !important; padding-right: 0 !important; margin-right: 0 !important; }
+    .field label { font-size: 7px !important; margin-bottom: 1px !important; letter-spacing: .1em !important; }
+    .field input, .field select {
+      font-size: 9.5px !important;
+      padding: 2px 0 !important;
+      border: none !important;
+      border-bottom: 1px solid #ccc !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      width: 100% !important;
+    }
+
+    /* ── Scroll-Wrapper: kein Overflow ── */
+    .scroll-x { overflow: visible !important; width: 100% !important; }
+
+    /* ── Checkliste ── */
+    .check-table {
+      width: 100% !important;
+      table-layout: fixed !important;
+      font-size: 7.5px !important;
+      border-collapse: collapse !important;
+    }
+    .check-table th {
+      font-size: 7px !important;
+      padding: 3px 3px !important;
+      word-break: break-word !important;
+      white-space: normal !important;
+      background: #f5f5f5 !important;
+    }
+    .check-table td { padding: 2px 3px !important; font-size: 7.5px !important; }
+    .check-table td.td-lbl { font-size: 7.5px !important; min-width: 0 !important; }
+    .check-table td.td-nr  { font-size: 7px !important; color: #aaa !important; }
+    .check-table th.th-label { width: 32% !important; }
+    .check-table th.th-nr    { width: 16px !important; }
+    .check-table th.th-add   { display: none !important; }
+    .check-table th.th-room  { min-width: 0 !important; }
+
+    /* Status-Buttons im Print: nur aktiven zeigen, als kompaktes Label */
+    .sg { gap: 0 !important; justify-content: center !important; }
+    .sb { display: none !important; }
+    .sb.ok  { display: inline-block !important; font-size: 7px !important; padding: 1px 4px !important; border-radius: 2px !important; font-weight: 700 !important; }
+    .sb.nok { display: inline-block !important; font-size: 7px !important; padding: 1px 4px !important; border-radius: 2px !important; font-weight: 700 !important; }
+    .sb.na  { display: inline-block !important; font-size: 7px !important; padding: 1px 4px !important; border-radius: 2px !important; font-weight: 700 !important; }
+
+    /* Raumname-Input im Tabellenkopf */
+    .room-name-inp {
+      font-size: 7px !important;
+      font-weight: 700 !important;
+      border: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      width: 100% !important;
+      text-align: center !important;
+      letter-spacing: .06em !important;
+    }
+    .room-th-inner { padding-bottom: 2px !important; gap: 0 !important; }
+
+    /* ── Dynamische Tabellen (HKV / Strom / Schlüssel) ── */
+    .dyn-table { font-size: 8.5px !important; width: 100% !important; }
+    .dyn-table th {
+      font-size: 7px !important;
+      padding: 3px 5px !important;
+      background: #f5f5f5 !important;
+      white-space: nowrap !important;
+    }
+    .dyn-table td { padding: 3px 5px !important; font-size: 8.5px !important; }
+    .dyn-table tbody tr { page-break-inside: avoid !important; }
+    .dyn-table input {
+      font-size: 8.5px !important;
+      padding: 1px 0 !important;
+      border: none !important;
+      border-bottom: 1px solid #ddd !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    .bef-btn { font-size: 7.5px !important; padding: 1px 5px !important; border-radius: 2px !important; }
+
+    /* bef-btn im Print: nur aktiven Status zeigen */
+    .bef-btn { font-size: 7.5px !important; padding: 1px 6px !important; border-radius: 2px !important; font-weight: 700 !important; }
+    /* Inaktive Schlüssel-Buttons ausblenden: weder is-ok noch is-lose = leer */
+    .bef-btn:not(.is-ok):not(.is-lose) { opacity: 0.25 !important; font-size: 7px !important; padding: 1px 4px !important; }
+
+    /* Datum-Input: Kalender-Icon im Print ausblenden (appearance:none NICHT verwenden - Safari zeigt sonst keinen Wert beim Drucken!) */
+    input[type="date"]::-webkit-calendar-picker-indicator { display: none !important; }
+    /* Platzhalter-Text (tt.mm.jjjj) bei LEEREN Datumsfeldern im Druck ausblenden */
+    input[type="date"].print-empty::-webkit-datetime-edit { color: transparent !important; }
+
+    /* ── Defekt-Textarea ── */
+    .defect-ta {
+      font-size: 8.5px !important;
+      min-height: 28px !important;
+      max-height: 60px !important;
+      border: 1px solid #ddd !important;
+      resize: none !important;
+      padding: 4px 6px !important;
+    }
+
+    /* ── Unterschriften: nebeneinander, kompakt ── */
+    .sig-grid { gap: 8px !important; }
+    .sig-box { page-break-inside: avoid !important; }
+    .sig-top { padding: 4px 10px !important; }
+    .sig-top-lbl { font-size: 7px !important; }
+    .sig-canvas { height: 80px !important; border: 1px solid #ddd !important; }
+    .sig-name-row { font-size: 8px !important; padding: 3px 10px !important; }
+    .sig-name-row input { font-size: 8px !important; border: none !important; border-bottom: 1px solid #ccc !important; background: transparent !important; }
+
+    /* ── Footer ── */
+    .doc-footer { margin-top: 8px !important; padding-top: 5px !important; }
+    .doc-footer span { font-size: 7px !important; }
+
+    /* ── Allrounder: Module ── */
+    .no-print { display: none !important; }
+    .mod.print-hide-mod { display: none !important; }
+    .field.print-hide { display: none !important; }
+    .st-group .bef-btn:not(.is-ok):not(.is-lose) { display: none !important; }
+    .bef-btn.bef-neutral:not(.is-ok):not(.is-lose) { opacity: 1 !important; font-size: 7.5px !important; padding: 1px 6px !important; }
+    .bk-count { max-width: none !important; margin-bottom: 4px !important; }
+    .hinw-text, .hinw-list { font-size: 7.5px !important; line-height: 1.4 !important; margin-bottom: 3px !important; }
+    .hinw-list { margin-left: 14px !important; }
+    .hinw-chk { font-size: 8px !important; margin-top: 3px !important; }
+    .hinw-chk input { width: 10px !important; height: 10px !important; }
+    .hint-small { display: none !important; }
+    .mod { page-break-inside: auto; }
+
+    /* ── Seitenumbruch VOR Abschnitt 03 HKV ── */
+    .sec-page-break { page-break-before: always !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pf"><div class="pf-top"><div></div></div><div class="pf-main">
+<!-- HEADER -->
+<header>
+  <div class="hdr-inner">
+    <div class="hdr-left">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 50" height="34">
+        <circle fill="#fff" cx="8" cy="26" r="5.5"/>
+        <line x1="15" y1="26" x2="33" y2="26" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="51" cy="26" r="18" stroke="#fff" stroke-width="2" fill="none"/>
+        <line x1="69" y1="26" x2="82" y2="26" stroke="#fff" stroke-width="1.5"/>
+        <text x="88" y="20" fill="#fff" font-family="Inter,sans-serif" font-weight="800" font-size="16" letter-spacing="1">MAFINEX</text>
+        <text x="88" y="37" fill="#fff" font-family="Inter,sans-serif" font-weight="400" font-size="10.5" letter-spacing="3.2">NEXT MANNHEIM</text>
+      </svg>
+      <div>
+        <div class="hdr-eyebrow">Dokument</div>
+        <div class="hdr-title" id="hdrDocTitle">Rückgabe-Protokoll</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="hdr-badge">Digital · iPad-ready</div>
+      <div class="hdr-addr">Julius-Hatry-Straße 1 · 68163 Mannheim<br>mafinex@next-mannheim.de</div>
+    </div>
+  </div>
+  <div id="prog-strip"><div id="prog-bar"></div></div>
+</header>
+
+<div class="container">
+
+  <div class="notice">
+    <strong>Allround-Protokoll</strong> — Protokollart wählen, dann in Abschnitt 01 die gewünschten Bereiche antippen (Räume &amp; Zähler, Schlüssel, Briefkasten, Nachtrag). Nicht gewählte oder leere Bereiche erscheinen nicht im PDF.
+  </div>
+  <div class="done-banner" id="doneBanner">✓ Protokoll vollständig – bereit zur Unterschrift und Abschluss.</div>
+
+  <!-- 01 STAMMDATEN -->
+  <div class="sec-label"><span class="sec-num">01</span><h2>Allgemeine Angaben</h2><span class="sec-ico">🏢</span></div>
+  <div class="card"><div class="card-body">
+    <div class="meta-grid">
+      <div class="field">
+        <label>Protokolltyp</label>
+        <select id="protokolltyp" onchange="onTypeChange()">
+          <option value="Rückgabe-Protokoll" selected>Rückgabe-Protokoll</option>
+          <option value="Übergabe-Protokoll">Übergabe-Protokoll</option>
+          <option value="Umzugs-Protokoll">Umzugs-Protokoll (Umzug im Haus)</option>
+          <option value="Nachtrag-Protokoll">Nachtrag-Protokoll</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Datum</label>
+        <input type="date" id="datum" />
+      </div>
+      <div class="field">
+        <label>Mieter / Unternehmen</label>
+        <input type="text" id="mieter" placeholder="Firmenname" />
+      </div>
+      <div class="field">
+        <label>Vertreter Mieter</label>
+        <input type="text" id="mieterVertr" placeholder="Name" />
+      </div>
+      <div class="field">
+        <label>Vertreter Vermieter</label>
+        <input type="text" id="vermieterVertr" value="Alexander Kappel" />
+      </div>
+      <div class="field opt">
+        <label>Dokumentnummer</label>
+        <input type="text" id="docNr" placeholder="optional" />
+      </div>
+      <div class="field opt">
+        <label>Mietvertragsnummer</label>
+        <input type="text" id="mvNr" placeholder="optional" />
+      </div>
+    </div>
+    <div class="scope no-print">
+      <div class="scope-title">Was wird in diesem Protokoll behandelt?</div>
+      <div class="tile-grid" id="tileGrid"></div>
+      <p class="hint-small">Mehrere Bereiche gleichzeitig möglich. „Schließanlage &amp; Bestätigung“ und die Unterschriften sind immer enthalten.</p>
+    </div>
+  </div></div>
+
+  <div class="mod" id="mod-umz" hidden>
+  <!-- UMZUG IM HAUS -->
+  <div class="sec-label"><span class="sec-num">00</span><h2>Umzug im Haus</h2><span class="sec-ico">🚚</span></div>
+  <div class="card"><div class="card-body">
+    <div class="umz-grid">
+      <div class="field"><label>Auszug aus (Raum)</label>
+        <div class="umz-room"><input type="text" id="umzVon" placeholder="z. B. C321" oninput="umz.von=this.value" onchange="umz.von=this.value;syncUmz()" />
+        <button type="button" class="pre-btn no-print" onclick="openUmzRoomPicker('von')">📍</button></div></div>
+      <div class="field"><label>Einzug in (Raum)</label>
+        <div class="umz-room"><input type="text" id="umzNach" placeholder="z. B. A211" oninput="umz.nach=this.value" onchange="umz.nach=this.value;syncUmz()" />
+        <button type="button" class="pre-btn no-print" onclick="openUmzRoomPicker('nach')">📍</button></div></div>
+      <div class="field"><label>Umzugsdatum</label>
+        <input type="date" id="umzDatum" onchange="umz.datum=this.value;updateProgress()" /></div>
+    </div>
+    <p class="hint-small no-print">Raum wählen: Zylinder aus dem alten Raum und im neuen Raum vorhandene Zylinder werden automatisch eingetragen. Zählerstände (Auszugs- und Einzugsraum) bitte im Abschnitt „Räume &amp; Zähler“ erfassen.</p>
+
+    <div class="umz-sub">Schließzylinder</div>
+    <div class="scroll-x">
+      <table class="dyn-table">
+        <thead><tr><th>#</th><th>Alter Raum</th><th>Zyl. alt</th><th></th><th>Neuer Raum</th><th>Zyl. neu</th><th>Art</th><th>Anmerkung</th><th></th></tr></thead>
+        <tbody id="umzZylBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="openCylPicker('umz')">🔒 Zylinder aus Liste wählen</button>
+    <button class="add-btn" onclick="addUmzZyl()">＋ Zeile hinzufügen</button>
+
+    <div class="umz-sub">Schlüssel</div>
+    <div class="scroll-x">
+      <table class="dyn-table">
+        <thead><tr><th>#</th><th>Schlüssel-Nr.</th><th>Verwendungszweck</th><th>Anz.</th><th>Art</th><th>Anmerkung</th><th></th></tr></thead>
+        <tbody id="umzKeyBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="openKeyPicker('umz')">🔑 Schlüssel aus Liste wählen</button>
+    <button class="add-btn" onclick="addUmzKey()">＋ Zeile hinzufügen</button>
+    <p class="hint-small">Art: „bleibt“ = Schlüssel zieht mit um · „zurück“ = wird abgegeben · „neu“ = wird neu ausgegeben · „Verlust“.</p>
+  </div></div>
+  </div>
+  <div class="mod" id="mod-check">
+  <!-- 02 CHECKLISTE MIT RÄUMEN -->
+  <div class="sec-label"><span class="sec-num">02</span><h2>Grundreinigung &amp; Schönheitsreparaturen</h2><span class="sec-ico">✔</span></div>
+  <div class="card"><div class="card-body">
+    <div class="picker-bar no-print">
+      <button type="button" class="pre-btn primary" onclick="openRoomPicker()">📍 Räume aus Liste wählen</button>
+      <span class="hint-small">Heizkostenverteiler &amp; Stromzähler werden automatisch angelegt (Nummern, soweit bekannt).</span>
+    </div>
+    <p class="check-hint" style="font-size:12px;color:var(--mid);margin-bottom:12px;">
+      Weitere Räume (z. B. Teeküche, Flur) über <strong>＋</strong> in der Tabelle hinzufügen, mit <strong>×</strong> entfernen — bestehende Häkchen bleiben erhalten.
+    </p>
+    <div class="scroll-x">
+      <table class="check-table" id="checkTable">
+        <thead>
+          <tr class="room-header-row" id="roomHeaderRow">
+            <th class="th-nr col-meta">#</th>
+            <th class="th-label col-meta">Prüfpunkt</th>
+            <!-- room columns injected by JS -->
+            <th class="th-add">
+              <button class="add-col-btn" onclick="addRoom()" title="Raum hinzufügen">＋</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="checkBody"></tbody>
+      </table>
+    </div>
+    <div class="field" style="margin-top:16px;">
+      <label>Defekte &amp; Anmerkungen</label>
+      <textarea class="defect-ta" id="defekte" placeholder="Defekte, Mängel oder besondere Hinweise …"></textarea>
+    </div>
+  </div></div>
+
+  </div>
+  <div class="mod" id="mod-hkv">
+  <!-- 03 HKV -->
+  <div class="sec-label"><span class="sec-num">03</span><h2>Heizkosten-Verteiler (HKV)</h2><span class="sec-ico">🌡</span></div>
+  <div class="card"><div class="card-body">
+    <div class="scroll-x">
+      <table class="dyn-table">
+        <thead><tr><th>#</th><th>Raum</th><th>HKV-Nr.</th><th>Stand</th><th>Befestigung</th><th>Ablesedatum</th><th>Anmerkung</th><th></th></tr></thead>
+        <tbody id="hkvBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="addHKV()">＋ HKV-Zeile hinzufügen</button>
+  </div></div>
+
+  </div>
+  <div class="mod" id="mod-strom">
+  <!-- 04 STROM -->
+  <div class="sec-label"><span class="sec-num">04</span><h2>Stromzähler</h2><span class="sec-ico">⚡</span></div>
+  <div class="card"><div class="card-body">
+    <div class="scroll-x">
+      <table class="dyn-table">
+        <thead><tr><th>#</th><th>Raum</th><th>Zähler-Nr.</th><th>Stand (kWh)</th><th>Ablesedatum</th><th>Anmerkung</th><th></th></tr></thead>
+        <tbody id="stromBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="addStrom()">＋ Stromzähler hinzufügen</button>
+  </div></div>
+
+  </div>
+  <div class="mod" id="mod-key">
+  <!-- 05 SCHLÜSSEL -->
+  <div class="sec-label"><span class="sec-num">05</span><h2 id="keySecTitle">Schlüssel-Rückgabe</h2><span class="sec-ico">🔑</span></div>
+  <div class="card"><div class="card-body">
+    <div class="picker-bar no-print">
+      <button type="button" class="pre-btn primary" onclick="openKeyPicker()">🔑 Schlüssel aus Liste wählen</button>
+      <span class="hint-small">Zeigt zuerst nur Schlüssel, die zu den gewählten Zylindern passen (aufsteigend sortiert). Schlüsselanzahl wählbar.</span>
+    </div>
+    <div class="scroll-x">
+      <table class="dyn-table" id="keyTable">
+        <thead><tr><th>#</th><th>Schlüssel-Nr.</th><th>Verwendungszweck</th><th>Anz.</th><th>Mitarbeiter</th><th>Ausgabe</th><th class="kc-r">Rückgabe</th><th class="kc-r">Zurück</th><th class="kc-r">Verlust</th><th></th></tr></thead>
+        <tbody id="keyBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="addKey()">＋ Schlüssel hinzufügen</button>
+  </div></div>
+
+  </div>
+  <div class="mod" id="mod-bk" hidden>
+  <!-- BRIEFKASTEN -->
+  <div class="sec-label"><span class="sec-num">00</span><h2 id="bkSecTitle">Briefkasten</h2><span class="sec-ico">📬</span></div>
+  <div class="card"><div class="card-body">
+    <div class="picker-bar no-print">
+      <button type="button" class="pre-btn primary" onclick="openBkPicker()">📬 Briefkasten aus Liste wählen</button>
+      <span class="hint-small">Briefkasten-Nr. oder Schlüssel-Nr. suchen – der passende Schlüssel (ER …) wird direkt eingetragen.</span>
+    </div>
+    <div class="field bk-count">
+      <label>Briefkästen für diese Mietpartei</label>
+      <select id="bkAnzahl" onchange="bkAnzAuto=false">
+        <option value="">– bitte wählen –</option>
+        <option value="Ein Briefkasten">Ein Briefkasten</option>
+        <option value="Mehrere Briefkästen">Mehrere Briefkästen</option>
+        <option value="Kein Briefkasten">Kein Briefkasten</option>
+      </select>
+    </div>
+    <div class="scroll-x">
+      <table class="dyn-table">
+        <thead><tr><th>#</th><th>Schlüssel-Nr.</th><th>Briefkasten-Nr. / Lage</th><th>Anzahl</th><th>Datum</th><th>Status</th><th>Anmerkung</th><th></th></tr></thead>
+        <tbody id="bkBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="addBK()">＋ Briefkastenschlüssel hinzufügen</button>
+    <p class="hint-small">Auch ein einzelner Briefkasten ist möglich: eine Zeile genügt.</p>
+  </div></div>
+  </div>
+  <div class="mod" id="mod-zyl">
+  <!-- 06 SCHLIESS­ZYLINDER -->
+  <div class="sec-label"><span class="sec-num">06</span><h2>Schließzylinder</h2><span class="sec-ico">🔒</span></div>
+  <div class="card"><div class="card-body">
+    <div class="picker-bar no-print">
+      <button type="button" class="pre-btn primary" onclick="openCylPicker()">🔒 Zylinder aus Liste wählen</button>
+      <span class="hint-small">Nach der Auswahl öffnen sich direkt die dazu passenden Schlüssel.</span>
+    </div>
+    <div class="scroll-x">
+      <table class="dyn-table">
+        <thead><tr><th>#</th><th>Raum / Tür</th><th>Zylinder-Nr.</th><th>Typ / Hersteller</th><th>Anzahl Schlüssel</th><th>Zustand</th><th>Anmerkung</th><th></th></tr></thead>
+        <tbody id="zylinderBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="addZylinder()">＋ Zylinder hinzufügen</button>
+  </div></div>
+
+  </div>
+  <div class="mod" id="mod-nach" hidden>
+  <!-- NACHTRAG -->
+  <div class="sec-label"><span class="sec-num">00</span><h2>Nachtrag: Erweiterung / Reduzierung</h2><span class="sec-ico">➕</span></div>
+  <div class="card"><div class="card-body">
+    <div class="scroll-x">
+      <table class="dyn-table">
+        <thead><tr><th>#</th><th>Datum</th><th>Art</th><th>Schlüsselart</th><th>Schlüssel-Nr.</th><th>Anzahl</th><th>Grund</th><th>Anmerkung</th><th></th></tr></thead>
+        <tbody id="nachBody"></tbody>
+      </table>
+    </div>
+    <button class="add-btn" onclick="addNach()">＋ Nachtrag hinzufügen</button>
+    <p class="hint-small">Für Änderungen bei laufendem Mietverhältnis, z. B. zusätzliche oder zurückgegebene Schlüssel.</p>
+  </div></div>
+  </div>
+  <div class="mod" id="mod-hinw">
+  <!-- HINWEISE SCHLIESSANLAGE -->
+  <div class="sec-label"><span class="sec-num">00</span><h2>Schließanlage &amp; Bestätigung</h2><span class="sec-ico">🔐</span></div>
+  <div class="card"><div class="card-body">
+    <p class="hinw-text">Das Zentrum ist mit einer Verso Cliq-Schließanlage ausgestattet. Es handelt sich um eine flexible Anlage aus elektromechanischen und mechanischen Zylindern. Bei Schlüsselverlust wird der Schlüssel im elektronischen Zylinder ausprogrammiert. Für den mechanisch zugänglichen Bereich kann ggf. nur die Zentrumsverwaltung Hilfe leisten. Bitte diese Hinweise an alle Schlüsselbesitzer weitergeben:</p>
+    <ol class="hinw-list">
+      <li>Bei Betätigung des Zylinders besteht durch Energie- und Datenübertragung eine Freigabeverzögerung von ca. 0,3 Sekunden.</li>
+      <li>Der Schlüssel ist ein hochwertiges Produkt und vor Schmutz und Nässe zu schützen.</li>
+      <li>Batteriewechsel werden ausschließlich durch die Zentrumsverwaltung durchgeführt.</li>
+      <li>Batterielebensdauer: ca. 20.000 Schließvorgänge innerhalb von 2 Jahren.</li>
+      <li>Betriebstemperatur Schlüssel: 0 °C bis +70 °C.</li>
+    </ol>
+    <p class="hinw-text"><strong>Verantwortung:</strong> Neben dem Mieter ist der Unterzeichner persönlich für die sorgfältige Verwaltung, Benutzung und Rückgabe der aufgeführten Schlüssel verantwortlich. Für Schäden, die dem Vermieter durch schuldhafte Nichtrückgabe von Schlüsseln (einschließlich des hierdurch notwendigen Austauschs von Zylindern) entstehen, haftet der Mieter.</p>
+    <label class="hinw-chk"><input type="checkbox" id="chkHinweise"> <span>Hinweise zur Schließanlage zur Kenntnis genommen und an Schlüsselbesitzer weitergegeben.</span></label>
+    <label class="hinw-chk"><input type="checkbox" id="chkBestaetigung"> <span>Die oben aufgeführten Schlüssel wurden in der angegebenen Anzahl übergeben bzw. zurückgenommen.</span></label>
+  </div></div>
+  </div>
+
+  <!-- 07 UNTERSCHRIFTEN -->
+  <div class="sec-label"><span class="sec-num">07</span><h2>Unterschriften</h2><span class="sec-ico">✍</span></div>
+  <div class="card"><div class="card-body">
+    <div class="sig-grid">
+      <div class="sig-box">
+        <div class="sig-top">
+          <span class="sig-top-lbl">Mieter / Vertreter</span>
+          <button class="sig-clr" onclick="clearSig('sigMieter')">Löschen</button>
+        </div>
+        <canvas id="sigMieter" class="sig-canvas"></canvas>
+        <div class="sig-name-row">
+          <input type="text" id="sigMieterName" placeholder="Name in Klarschrift eingeben …"
+            style="width:100%;border:none;outline:none;font-size:11px;color:var(--mid);font-family:'Inter',sans-serif;background:transparent;" />
+        </div>
+      </div>
+      <div class="sig-box">
+        <div class="sig-top">
+          <span class="sig-top-lbl">Vermieter · NEXT MANNHEIM</span>
+          <button class="sig-clr" onclick="clearSig('sigVermieter')">Löschen</button>
+        </div>
+        <canvas id="sigVermieter" class="sig-canvas"></canvas>
+        <div class="sig-name-row">Alexander Kappel · MAFINEX Technologiezentrum</div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--mid);margin-top:11px;line-height:1.65;">
+      Beide Parteien bestätigen mit ihrer Unterschrift die Vollständigkeit und Richtigkeit dieses Protokolls.
+    </p>
+  </div></div>
+
+  <!-- ACTIONS -->
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="savePDF()">📄 Als PDF speichern</button>
+    <button class="btn btn-outline" onclick="openEmailModal()">✉ Per E-Mail versenden</button>
+    <button class="btn btn-ghost"   onclick="resetForm()">↺ Zurücksetzen</button>
+  </div>
+
+  <details class="memo no-print">
+    <summary>Gemerkte Zählernummern auf diesem Gerät</summary>
+    <p id="memoInfo">–</p>
+    <p>Nummern, die du bei HKV, Strom oder Zylindern einträgst, werden beim Speichern als PDF auf diesem iPad gemerkt und beim nächsten Mal für den Raum automatisch vorgeschlagen.</p>
+    <button type="button" class="pre-btn" onclick="copyMemo()">Liste kopieren</button>
+    <button type="button" class="pre-btn" onclick="clearMemo()">Zurücksetzen</button>
+  </details>
+
+  <!-- iPad-Hinweis: nur sichtbar wenn nicht in Safari geöffnet -->
+  <div id="ipadHint" class="ipad-hint" style="display:none;">
+    <strong>📱 iPad-Hinweis:</strong> Für die volle Funktionalität (Unterschrift, PDF, Buttons) bitte die Datei direkt in <strong>Safari</strong> öffnen — nicht in einer App-Vorschau.
+  </div>
+
+  <div class="doc-footer">
+    <span>© mg: mannheimer gründungszentren gmbh</span>
+    <span>mafinex.next-mannheim.de</span>
+  </div>
+</div>
+</div><div class="pf-bot"><div></div></div></div>
+
+<!-- AUSWAHL-FENSTER -->
+<div class="modal-overlay" id="pickerModal" role="dialog" aria-modal="true" aria-labelledby="pkTitle" onclick="if(event.target===this)closePicker()">
+  <div class="modal pk-modal">
+    <h3 id="pkTitle">Auswahl</h3>
+    <input type="search" id="pkSearch" class="pk-search" placeholder="Suchen …" autocomplete="off" oninput="pkSetQuery(this.value)" />
+    <div class="pk-chips" id="pkChips"></div>
+    <div class="pk-quick" id="pkQuick"><span>Schnellwahl: je Schlüsselgruppe die ersten</span><input type="number" id="pkQuickN" value="1" min="1" max="50" inputmode="numeric" /><span>freien Schlüssel</span><button type="button" class="chip" onclick="pkQuickGo()">markieren</button></div>
+    <div class="pk-list" id="pkList"></div>
+    <div class="modal-footer">
+      <span class="pk-count" id="pkCount"></span>
+      <button type="button" class="btn btn-ghost" onclick="closePicker()">Abbrechen</button>
+      <button type="button" class="btn btn-primary" id="pkOk" onclick="confirmPicker()">Übernehmen</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div class="modal-overlay" id="emailModal">
+  <div class="modal">
+    <h3>Per E-Mail versenden</h3>
+    <div class="notice" style="margin-bottom:16px;font-size:12px;">
+      💡 <strong>Ablauf:</strong> Klick auf den Button öffnet zuerst den <strong>PDF-Druckdialog</strong>. Dort bitte unter „Weitere Einstellungen" → <strong>Kopf- und Fußzeilen deaktivieren</strong>, dann „Als PDF sichern" wählen. Danach öffnet sich automatisch dein <strong>E-Mail-Programm</strong> – das gespeicherte PDF einfach anhängen.
+    </div>
+    <div class="field"><label>Empfänger</label><input type="email" id="emailTo" placeholder="mieter@beispiel.de" /></div>
+    <div class="field"><label>CC</label><input type="email" id="emailCC" value="kappel@next-mannheim.de" /></div>
+    <div class="field"><label>Betreff</label><input type="text" id="emailSubject" /></div>
+    <div class="field">
+      <label>Nachricht</label>
+      <textarea class="defect-ta" id="emailBody" style="min-height:110px;">Sehr geehrte Damen und Herren,
+
+anbei erhalten Sie das ausgefüllte Protokoll für die oben genannten Räumlichkeiten im MAFINEX Technologiezentrum.
+
+Mit freundlichen Grüßen
+Alexander Kappel
+MAFINEX Technologiezentrum · NEXT MANNHEIM
+Julius-Hatry-Straße 1 · 68163 Mannheim
+kappel@next-mannheim.de</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEmailModal()">Abbrechen</button>
+      <button class="btn btn-primary" onclick="sendEmail()">📄 PDF speichern &amp; E-Mail öffnen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   PRÜFPUNKTE (Zeilen der Checkliste – fix)
+═══════════════════════════════════════════════════════════ */
+const CHECK_ITEMS = [
+  'Leergeräumt?',
+  'Wände gestrichen?',
+  'Decke gestrichen?',
+  'Teppich- / PVC-Boden gereinigt?',
+  'Fensterscheiben gereinigt?',
+  'Fenster funktionsfähig?',
+  'Schutzglas innen gereinigt?',
+  'Jalousien funktionsfähig?',
+  'Jalousien gereinigt?',
+  'Fensterbretter außen gereinigt?',
+  'Sicherheitsstangen gereinigt?',
+  'Fensterbänke innen gereinigt?',
+  'Heizkörper gereinigt?',
+  'Türrahmen gereinigt?',
+  'Türblätter gereinigt?',
+  'Deckenleuchten gereinigt?',
+  'Leuchtmittel in Ordnung?',
+  'Zwischenwand entfernt?',
+  'Rückbau IT & TK (Technikräume)?',
+];
+
+/* ═══════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════ */
+let nextId    = 1;
+const uid     = () => nextId++;
+
+// rooms: [{id, name}]
+// checks: { roomId: ['ok'|'nok'|'na', ...] }   one entry per CHECK_ITEM
+let rooms  = [];
+let checks = {};
+
+// Simple row arrays
+let hkvRows      = [];  // {id, raum, nr, stand, befestigung, ablesung, anm}
+let stromRows    = [];  // {id, raum, nr, stand, ablesung, anm}
+let keyRows      = [];  // {id, nr, zweck, ma, ausgabe, rueckgabe, status}
+let zylinderRows = [];  // {id, raum, nr, typ, anzahl, zustand, anm}
+let bkRows       = [];  // {id, nr, lage, anz, datum, status, anm}
+let nachRows     = [];  // {id, datum, art, schl, nr, anz, grund, anm}
+
+/* ═══════════════════════════════════════════════════════════
+   ROOMS & CHECK TABLE
+   Key design: we NEVER rebuild the whole table on name edits.
+   Name edits only update the <input> value in-place.
+   We only rebuild header + body when rooms are added/removed.
+═══════════════════════════════════════════════════════════ */
+
+function addRoom() {
+  const id = uid();
+  rooms.push({ id, name: '' });
+  checks[id] = CHECK_ITEMS.map(() => 'ok');   // default all OK
+  rebuildCheckTable();
+  updateProgress();
+  // focus the new room name input
+  requestAnimationFrame(() => {
+    const inp = document.getElementById('rname_' + id);
+    if (inp) inp.focus();
+  });
+}
+
+function removeRoom(id) {
+  if (rooms.length <= 1) {
+    alert('Mindestens ein Raum muss vorhanden sein.');
+    return;
+  }
+  rooms = rooms.filter(r => r.id !== id);
+  delete checks[id];
+  dropAutoRows(id);
+  rebuildCheckTable();
+  updateProgress();
+}
+
+// Called live while typing room name – only patches the visible header text,
+// no full rebuild, so status buttons keep their state.
+function onRoomNameInput(id, val) {
+  const room = rooms.find(r => r.id === id);
+  if (room) room.name = val;
+  // also update any <th> that might need refreshing (none needed – input IS the header)
+}
+
+function setCheck(roomId, ci, val) {
+  checks[roomId][ci] = val;
+  // Patch just the three buttons for this cell — no full rebuild
+  const cell = document.getElementById(`cell_${roomId}_${ci}`);
+  if (!cell) return;
+  cell.querySelectorAll('.sb').forEach(btn => btn.className = 'sb');
+  const map = { ok: 0, nok: 1, na: 2 };
+  cell.querySelectorAll('.sb')[map[val]].classList.add(val);
+  updateProgress();
+}
+
+function rebuildCheckTable() {
+  /* ── HEADER ── */
+  const headerRow = document.getElementById('roomHeaderRow');
+  // Remove all room-th columns (keep first two fixed and last add-button)
+  headerRow.querySelectorAll('.th-room').forEach(el => el.remove());
+  // Insert before the add-button TH
+  const addTh = headerRow.querySelector('.th-add');
+  rooms.forEach(r => {
+    const th = document.createElement('th');
+    th.className = 'th-room';
+    th.innerHTML = `
+      <div class="room-th-inner">
+        <input class="room-name-inp" id="rname_${r.id}"
+          type="text" value="${esc(r.name)}"
+          placeholder="Raumname"
+          oninput="onRoomNameInput(${r.id}, this.value)" onchange="onRoomNameCommit(${r.id})" />
+        <button class="room-del-col" onclick="removeRoom(${r.id})" title="Raum entfernen">×</button>
+      </div>`;
+    headerRow.insertBefore(th, addTh);
+  });
+
+  /* ── BODY ── */
+  const tbody = document.getElementById('checkBody');
+  tbody.innerHTML = CHECK_ITEMS.map((label, ci) => {
+    const cells = rooms.map(r => {
+      const v = checks[r.id]?.[ci] ?? 'ok';
+      return `<td class="td-val" id="cell_${r.id}_${ci}">
+        <div class="sg">
+          <button class="sb ${v==='ok'?'ok':''}"  onclick="setCheck(${r.id},${ci},'ok')">OK</button>
+          <button class="sb ${v==='nok'?'nok':''}" onclick="setCheck(${r.id},${ci},'nok')">!</button>
+          <button class="sb ${v==='na'?'na':''}"  onclick="setCheck(${r.id},${ci},'na')">–</button>
+        </div>
+      </td>`;
+    }).join('');
+    return `<tr>
+      <td class="td-nr">${ci + 1}.</td>
+      <td class="td-lbl">${label}</td>
+      ${cells}
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HKV
+═══════════════════════════════════════════════════════════ */
+function addHKV() {
+  hkvRows.push({ id: uid(), raum:'', nr:'', stand:'', befestigung:'ok', ablesung:'', anm:'' });
+  renderHKV();
+}
+function removeHKV(id) { hkvRows = hkvRows.filter(r => r.id !== id); renderHKV(); }
+function toggleBef(i) {
+  hkvRows[i].befestigung = hkvRows[i].befestigung === 'ok' ? 'lose' : 'ok';
+  renderHKV();
+}
+function renderHKV() {
+  const tbody = document.getElementById('hkvBody');
+  if (!hkvRows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="8">Noch keine Einträge – über die Schaltfläche unten hinzufügen.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = hkvRows.map((d, i) => {
+    const befOk = d.befestigung !== 'lose';
+    return `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="text"   value="${esc(d.raum)}"    placeholder="Raum"         onchange="hkvRows[${i}].raum=this.value" /></td>
+      <td><input type="text"   value="${esc(d.nr)}"      placeholder="z. B. 9523"  style="font-family:monospace" onchange="hkvRows[${i}].nr=this.value" /></td>
+      <td><input type="number" value="${esc(d.stand)}"   placeholder="0"            onchange="hkvRows[${i}].stand=this.value" /></td>
+      <td style="text-align:center;">
+        <button class="bef-btn ${befOk ? 'is-ok' : 'is-lose'}" onclick="toggleBef(${i})" title="Klicken zum Wechseln">
+          ${befOk ? '✓ ok' : '⚠ lose'}
+        </button>
+      </td>
+      <td><input type="date"   value="${esc(d.ablesung)}"                            onchange="hkvRows[${i}].ablesung=this.value" /></td>
+      <td><input type="text"   value="${esc(d.anm)}"     placeholder="–"            onchange="hkvRows[${i}].anm=this.value" /></td>
+      <td><button class="del-row" onclick="removeHKV(${d.id})">×</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STROM
+═══════════════════════════════════════════════════════════ */
+function addStrom() {
+  stromRows.push({ id: uid(), raum:'', nr:'', stand:'', ablesung:'', anm:'' });
+  renderStrom();
+}
+function removeStrom(id) { stromRows = stromRows.filter(r => r.id !== id); renderStrom(); }
+function renderStrom() {
+  const tbody = document.getElementById('stromBody');
+  if (!stromRows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">Noch keine Einträge – über die Schaltfläche unten hinzufügen.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = stromRows.map((d, i) => `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="text"   value="${esc(d.raum)}"  placeholder="Raum"          onchange="stromRows[${i}].raum=this.value" /></td>
+      <td><input type="text"   value="${esc(d.nr)}"    placeholder="z. B. 20650" style="font-family:monospace" onchange="stromRows[${i}].nr=this.value" /></td>
+      <td><input type="number" value="${esc(d.stand)}" placeholder="0"             onchange="stromRows[${i}].stand=this.value" /></td>
+      <td><input type="date"   value="${esc(d.ablesung)}"                           onchange="stromRows[${i}].ablesung=this.value" /></td>
+      <td><input type="text"   value="${esc(d.anm)}"   placeholder="–"             onchange="stromRows[${i}].anm=this.value" /></td>
+      <td><button class="del-row" onclick="removeStrom(${d.id})">×</button></td>
+    </tr>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCHLÜSSEL
+═══════════════════════════════════════════════════════════ */
+function addKey() {
+  keyRows.push({ id: uid(), nr:'', zweck:'', ma:'', ausgabe:'', rueckgabe:'', status:'', anz:'1' });
+  renderKeys();
+}
+function removeKey(id) { keyRows = keyRows.filter(r => r.id !== id); renderKeys(); updateCylCounts(); updateProgress(); }
+function setKeyStatus(i, val) {
+  keyRows[i].status = keyRows[i].status === val ? '' : val;
+  renderKeys();
+  updateProgress();
+}
+function renderKeys() {
+  const tbody = document.getElementById('keyBody');
+  if (!keyRows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="10">Noch keine Einträge – über die Schaltfläche oben oder unten hinzufügen.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = keyRows.map((d, i) => `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="text" value="${esc(d.nr)}"       placeholder="A9.4.01" style="font-family:monospace" onchange="keyRows[${i}].nr=this.value" /></td>
+      <td><input type="text" value="${esc(d.zweck)}"    placeholder="Briefkasten, Büro …" onchange="keyRows[${i}].zweck=this.value" /></td>
+      <td style="text-align:center;"><input type="number" value="${esc(d.anz == null ? '1' : d.anz)}" min="1" style="width:56px;text-align:center;" onchange="keyRows[${i}].anz=this.value;updateCylCounts()" /></td>
+      <td><input type="text" value="${esc(d.ma)}"       placeholder="Name"      onchange="keyRows[${i}].ma=this.value" /></td>
+      <td><input type="date" value="${esc(d.ausgabe)}"                           onchange="keyRows[${i}].ausgabe=this.value" /></td>
+      <td class="kc-r"><input type="date" value="${esc(d.rueckgabe)}"                         onchange="keyRows[${i}].rueckgabe=this.value;updateProgress();" /></td>
+      <td class="kc-r" style="white-space:nowrap;">
+        <button class="bef-btn ${d.status==='zurück'?'is-ok':''}"
+          onclick="setKeyStatus(${i},'zurück')">✓ Zurück</button>
+      </td>
+      <td class="kc-r" style="white-space:nowrap;">
+        <button class="bef-btn ${d.status==='verlust'?'is-lose':''}"
+          onclick="setKeyStatus(${i},'verlust')">✕ Verlust</button>
+      </td>
+      <td><button class="del-row" onclick="removeKey(${d.id})">×</button></td>
+    </tr>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCHLIESS­ZYLINDER
+═══════════════════════════════════════════════════════════ */
+function addZylinder() {
+  zylinderRows.push({ id: uid(), raum:'', nr:'', typ:'', anzahl:'', zustand:'ok', anm:'' });
+  renderZylinder();
+}
+function removeZylinder(id) { zylinderRows = zylinderRows.filter(r => r.id !== id); renderZylinder(); }
+function toggleZustand(i) {
+  const states = ['ok', 'beschädigt', 'fehlend'];
+  const cur = states.indexOf(zylinderRows[i].zustand);
+  zylinderRows[i].zustand = states[(cur + 1) % states.length];
+  renderZylinder();
+}
+function renderZylinder() {
+  const tbody = document.getElementById('zylinderBody');
+  if (!zylinderRows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="9">Noch keine Einträge – über die Schaltfläche unten hinzufügen.</td></tr>`;
+    return;
+  }
+  const zustandClass = { 'ok': 'is-ok', 'beschädigt': 'is-lose', 'fehlend': 'is-lose' };
+  const zustandIcon  = { 'ok': '✓', 'beschädigt': '⚠', 'fehlend': '✕' };
+  tbody.innerHTML = zylinderRows.map((d, i) => `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="text" value="${esc(d.raum)}"   placeholder="z. B. C441"           onchange="zylinderRows[${i}].raum=this.value" /></td>
+      <td><input type="text" value="${esc(d.nr)}"     placeholder="Zyl.-Nr."  style="font-family:monospace" onchange="zylinderRows[${i}].nr=this.value" /></td>
+      <td><input type="text" value="${esc(d.typ)}"    placeholder="Hersteller / Profil"   onchange="zylinderRows[${i}].typ=this.value" /></td>
+      <td style="text-align:center;"><input type="number" value="${esc(d.anzahl)}" placeholder="0" min="0" style="width:60px;text-align:center;" onchange="zylinderRows[${i}].anzahl=this.value;zylinderRows[${i}].anzManual=true" /></td>
+      <td style="text-align:center;">
+        <button class="bef-btn ${zustandClass[d.zustand]}" onclick="toggleZustand(${i})" title="Klicken zum Wechseln">
+          ${zustandIcon[d.zustand]} ${d.zustand}
+        </button>
+      </td>
+      <td><input type="text" value="${esc(d.anm)}"    placeholder="–"                     onchange="zylinderRows[${i}].anm=this.value" /></td>
+      <td><button class="del-row" onclick="removeZylinder(${d.id})">×</button></td>
+    </tr>`).join('');
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   BRIEFKASTEN
+═══════════════════════════════════════════════════════════ */
+function addBK() {
+  bkRows.push({ id: uid(), nr:'', lage:'', anz:'1', datum: document.getElementById('datum').value || '', status:'', anm:'' });
+  renderBK(); syncBkCount(); updateProgress();
+}
+function removeBK(id) { bkRows = bkRows.filter(r => r.id !== id); renderBK(); syncBkCount(); updateProgress(); }
+function setBKStatus(i, val) {
+  bkRows[i].status = bkRows[i].status === val ? '' : val;
+  renderBK(); updateProgress();
+}
+function statusButtons(fn, i, cur) {
+  return `<div class="st-group">
+    <button type="button" class="bef-btn ${cur==='uebergeben'?'is-ok':''}" onclick="${fn}(${i},'uebergeben')">✓ Übergeben</button>
+    <button type="button" class="bef-btn ${cur==='zurueck'?'is-ok':''}"    onclick="${fn}(${i},'zurueck')">↩ Zurück</button>
+    <button type="button" class="bef-btn ${cur==='verlust'?'is-lose':''}"   onclick="${fn}(${i},'verlust')">✕ Verlust</button>
+  </div>`;
+}
+function renderBK() {
+  const tbody = document.getElementById('bkBody');
+  if (!bkRows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="8">Noch keine Briefkastenschlüssel – über die Schaltfläche unten hinzufügen.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = bkRows.map((d, i) => `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="text"   value="${esc(d.nr)}"   placeholder="z. B. ER 123" style="font-family:monospace" oninput="bkRows[${i}].nr=this.value" /></td>
+      <td><input type="text"   value="${esc(d.lage)}" placeholder="z. B. Briefkasten 43" oninput="bkRows[${i}].lage=this.value" /></td>
+      <td style="text-align:center;"><input type="number" value="${esc(d.anz)}" placeholder="1" min="0" style="width:60px;text-align:center;" oninput="bkRows[${i}].anz=this.value" /></td>
+      <td><input type="date"   value="${esc(d.datum)}" oninput="bkRows[${i}].datum=this.value" onchange="bkRows[${i}].datum=this.value" /></td>
+      <td>${statusButtons('setBKStatus', i, d.status)}</td>
+      <td><input type="text"   value="${esc(d.anm)}"  placeholder="–" oninput="bkRows[${i}].anm=this.value" /></td>
+      <td><button class="del-row" onclick="removeBK(${d.id})" aria-label="Zeile entfernen">×</button></td>
+    </tr>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   NACHTRAG (Erweiterung / Reduzierung)
+═══════════════════════════════════════════════════════════ */
+const SCHL_ARTEN = ['Büroschlüssel', 'Briefkastenschlüssel', 'Sonstiger Schlüssel'];
+function addNach() {
+  nachRows.push({ id: uid(), datum: document.getElementById('datum').value || '', art:'+', schl: SCHL_ARTEN[0], nr:'', anz:'1', grund:'', anm:'' });
+  renderNach(); updateProgress();
+}
+function removeNach(id) { nachRows = nachRows.filter(r => r.id !== id); renderNach(); updateProgress(); }
+function setNachArt(i, v) { nachRows[i].art = v; renderNach(); }
+function cycleSchl(i) {
+  const k = SCHL_ARTEN.indexOf(nachRows[i].schl);
+  nachRows[i].schl = SCHL_ARTEN[(k + 1) % SCHL_ARTEN.length];
+  renderNach();
+}
+function renderNach() {
+  const tbody = document.getElementById('nachBody');
+  if (!nachRows.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="9">Noch keine Nachträge erfasst.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = nachRows.map((d, i) => `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="date" value="${esc(d.datum)}" oninput="nachRows[${i}].datum=this.value" onchange="nachRows[${i}].datum=this.value" /></td>
+      <td><div class="st-group">
+        <button type="button" class="bef-btn ${d.art==='+'?'is-ok':''}"   onclick="setNachArt(${i},'+')">＋ Erweiterung</button>
+        <button type="button" class="bef-btn ${d.art==='-'?'is-lose':''}" onclick="setNachArt(${i},'-')">− Reduzierung</button>
+      </div></td>
+      <td><button type="button" class="bef-btn bef-neutral" onclick="cycleSchl(${i})" title="Klicken zum Wechseln">${esc(d.schl)}</button></td>
+      <td><input type="text"   value="${esc(d.nr)}" placeholder="z. B. B-204" style="font-family:monospace" oninput="nachRows[${i}].nr=this.value" /></td>
+      <td style="text-align:center;"><input type="number" value="${esc(d.anz)}" placeholder="1" min="0" style="width:60px;text-align:center;" oninput="nachRows[${i}].anz=this.value" /></td>
+      <td><input type="text"   value="${esc(d.grund)}" placeholder="z. B. neuer Mitarbeiter" oninput="nachRows[${i}].grund=this.value" /></td>
+      <td><input type="text"   value="${esc(d.anm)}"   placeholder="–" oninput="nachRows[${i}].anm=this.value" /></td>
+      <td><button class="del-row" onclick="removeNach(${d.id})" aria-label="Zeile entfernen">×</button></td>
+    </tr>`).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UMFANG / MODULE
+═══════════════════════════════════════════════════════════ */
+const MODULE_IDS = ['umz','check','hkv','strom','key','bk','zyl','nach'];
+const TILES = [
+  { id:'raeume',     ico:'🏢', title:'Räume & Zähler',  sub:'Checkliste, Heizkosten, Strom',           mods:['check','hkv','strom'] },
+  { id:'schluessel', ico:'🔑', title:'Schlüssel & Zylinder', sub:'Schließanlage: Zylinder + passende Schlüssel', mods:['key','zyl'] },
+  { id:'umzug',      ico:'🚚', title:'Umzug im Haus',    sub:'Von Raum → nach Raum, Zylinder & Schlüssel', mods:['umz'] },
+  { id:'bk',         ico:'📬', title:'Briefkasten',      sub:'Briefkasten & Schlüssel',                 mods:['bk'] },
+  { id:'nach',       ico:'➕', title:'Nachtrag',         sub:'Schlüssel nachträglich ändern',           mods:['nach'] },
+];
+const tiles = { raeume:true, schluessel:true, umzug:false, bk:false, nach:false };
+const mods  = { hinw:true };
+MODULE_IDS.forEach(id => mods[id] = false);
+let lastType = 'Rückgabe-Protokoll';
+
+function renderTiles() {
+  document.getElementById('tileGrid').innerHTML = TILES.map(t =>
+    `<button type="button" class="tile ${tiles[t.id] ? 'on' : ''}" aria-pressed="${!!tiles[t.id]}" onclick="toggleTile('${t.id}')">
+       <span class="t-chk">✓</span><span class="t-ico">${t.ico}</span>
+       <span class="t-title">${t.title}</span><span class="t-sub">${t.sub}</span>
+     </button>`).join('');
+}
+function toggleTile(id) { tiles[id] = !tiles[id]; applyModules(); }
+function setTiles(obj) { Object.keys(tiles).forEach(k => tiles[k] = !!obj[k]); applyModules(); }
+function applyModules() {
+  MODULE_IDS.forEach(id => mods[id] = false);
+  TILES.forEach(t => { if (tiles[t.id]) t.mods.forEach(m => mods[m] = true); });
+  MODULE_IDS.forEach(id => {
+    const el = document.getElementById('mod-' + id);
+    if (el) el.hidden = !mods[id];
+  });
+  // Seitenumbruch vor HKV nur, wenn davor die Checkliste steht
+  document.getElementById('mod-hkv').classList.toggle('sec-page-break', !!mods.check);
+  // Abschnitte fortlaufend nummerieren
+  let n = 1;
+  document.querySelectorAll('.sec-label .sec-num').forEach(el => {
+    if (el.closest('[hidden]')) return;
+    el.textContent = String(n++).padStart(2, '0');
+  });
+  renderTiles();
+  if (mods.umz && !umz.datum) umz.datum = today();
+  renderUmz();
+  updateProgress();
+}
+function onTypeChange() {
+  const typ = document.getElementById('protokolltyp').value;
+  updateTitle();
+  if (typ === 'Nachtrag-Protokoll') {
+    setTiles({ nach:true });
+  } else if (typ === 'Umzugs-Protokoll') {
+    setTiles({ umzug:true, raeume:true });
+  } else if (lastType === 'Umzugs-Protokoll' && tiles.umzug && !tiles.schluessel && !tiles.bk && !tiles.nach) {
+    setTiles({ raeume:true, schluessel:true });
+  } else if (lastType === 'Nachtrag-Protokoll' && tiles.nach && !tiles.raeume && !tiles.schluessel && !tiles.bk) {
+    setTiles({ raeume:true, schluessel:true });
+  }
+  lastType = typ;
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   STAMMDATEN  (Räume: Raumpläne_aktuell.xlsx · Briefkästen: Briefkasten-Übersichten.xlsx, Stand 22.07.2026)
+═══════════════════════════════════════════════════════════ */
+// Räume: [Code]
+const ROOM_DATA = [["A115a"],["A115b"],["A114"],["A113b"],["A113a"],["A112"],["A111"],["A214"],["A213"],["A212"],["A211"],["A314"],["A313"],["A312"],["A311"],["A121a"],["A121b"],["A122"],["A125"],["A124"],["A123"],["A232"],["A233"],["A234"],["A221"],["A222"],["A231"],["A226"],["A225"],["A223"],["A224"],["A332"],["A333"],["A334"],["A321a"],["A321b"],["A321c"],["A322"],["A331"],["A326"],["A325"],["A323"],["A324"],["Lager B137"],["Lager B136"],["Lager B135"],["Lager B134"],["Lager B133"],["Lager B132"],["Lager B131"],["Lager B139"],["Lager B138"],["B023"],["B024"],["B01"],["B022"],["B021"],["B133"],["B134"],["B135"],["B136"],["B125a"],["B125b"],["B126a"],["B126b"],["B111"],["B112"],["B132"],["B131"],["B124"],["B123"],["B122"],["B121"],["B115"],["B114"],["B113"],["B233"],["B234"],["B235"],["B225"],["B226"],["B211"],["B212"],["B232"],["B231"],["B224"],["B223"],["B222"],["B221"],["B215"],["B214"],["B213"],["B333"],["B334"],["B335a"],["B335b"],["B325a"],["B325b"],["B326"],["B311a"],["B311b"],["B312"],["B332"],["B331"],["B324"],["B323"],["B322"],["B321"],["B315"],["B314"],["B313"],["Lager C143"],["Lager C144"],["Lager C145"],["Lager C142"],["Lager C141"],["C033"],["C034"],["C035"],["C019"],["C011"],["C012"],["C032"],["C031"],["C013"],["C135"],["C136"],["C137"],["C138"],["C139"],["C125"],["C126"],["C127"],["C111"],["C112"],["C113"],["C134"],["C133"],["C132"],["C131"],["C124"],["C123"],["C122"],["C121"],["C116"],["C115"],["C114"],["C235"],["C236"],["C237"],["C238"],["C239"],["C225"],["C226"],["C227"],["C211"],["C212"],["C213"],["C234"],["C233"],["C232"],["C231"],["C224"],["C223"],["C222"],["C221"],["C216"],["C215"],["C214"],["C335"],["C336"],["C337"],["C338"],["C339"],["C325"],["C326"],["C327"],["C311"],["C312"],["C313"],["C334"],["C333"],["C332"],["C331"],["C324"],["C323"],["C322"],["C321"],["C316"],["C315"],["C314"],["C435"],["C436"],["C437"],["C438"],["C439"],["C425"],["C426"],["C427"],["C411"],["C412"],["C413"],["C434"],["C433"],["C432"],["C431"],["C424"],["C423"],["C422"],["C421"],["C416"],["C415"],["C414"],["C444"],["C445"],["C446"],["C443"],["C442"],["C441"]];
+const EXTRA_ROOMS = ['Teeküche', 'H-WC', 'D-WC', 'Flur'];
+// Briefkästen: [Briefkasten-Nr., Schlüssel-Nr. (ER …)]
+const BK_DATA = [[1,"ER 353"],[2,"ER 352"],[3,"ER 112"],[4,"ER 117"],[5,"ER 354"],[6,"ER 355"],[7,"ER 113"],[8,"ER 119"],[9,"ER 356"],[10,"ER 110"],[11,"ER 139"],[12,"ER 141"],[13,"ER 109"],[14,"ER 108"],[15,"ER 136"],[16,"ER 142"],[17,"ER 107"],[18,"ER 101"],[19,"ER 133"],[20,"ER 120"],[21,"ER 128"],[22,"ER 104"],[23,"ER 137"],[24,"ER 144"],[25,"ER 121"],[26,"ER 105"],[27,"ER 134"],[28,"ER 143"],[29,"ER 124"],[30,"ER 351"],[31,"ER 140"],[32,"ER 118"],[33,"ER 125"],[34,"ER 106"],[35,"ER 114"],[36,"ER 145"],[37,"ER 126"],[38,"ER 129"],[39,"ER 111"],[40,"ER 147"],[41,"ER 127"],[42,"ER 130"],[43,"ER 116"],[44,"ER 149"],[45,"ER 102"],[46,"ER 132"],[47,"ER 138"],[48,"ER 150"],[49,"ER 103"],[50,"ER 131"],[51,"ER 135"],[52,"ER 148"],[53,"ER 123"],[54,"ER 122"],[55,"ER 115"],[56,"ER 146"],[57,"ER 301"],[58,"ER 309"],[59,"ER 317"],[60,"ER 327"],[61,"ER 335"],[62,"ER 343"],[63,"ER 302"],[64,"ER 310"],[65,"ER 318"],[66,"ER 328"],[67,"ER 336"],[68,"ER 344"],[69,"ER 303"],[70,"ER 311"],[71,"ER 319"],[72,"ER 329"],[73,"ER 337"],[74,"ER 345"],[75,"ER 304"],[76,"ER 312"],[77,"ER 320"],[78,"ER 330"],[79,"ER 338"],[80,"ER 346"],[81,"ER 305"],[82,"ER 313"],[83,"ER 323"],[84,"ER 331"],[85,"ER 339"],[86,"ER 347"],[87,"ER 306"],[88,"ER 314"],[89,"ER 324"],[90,"ER 332"],[91,"ER 340"],[92,"ER 348"],[93,"ER 307"],[94,"ER 315"],[95,"ER 325"],[96,"ER 333"],[97,"ER 341"],[98,"ER 349"],[99,"ER 308"],[100,"ER 316"],[101,"ER 326"],[102,"ER 334"],[103,"ER 342"],[104,"ER 350"]];
+// Zähler je Raum: hkv [[Nr]], strom [[Nr, Anmerkung]], zyl [[Nr, Typ, Anzahl]]
+// Quelle: Rückgabeprotokoll C441–C446 (Visual Abstract, 22.07.2026) und Übergabeprotokoll C321 (NAEO, 24.04.2026)
+const METERS_BUILTIN = {
+  C441: { hkv:[['9523']],         strom:[['20650','P6']] },
+  C442: { hkv:[['9529']],         strom:[['20851','P5']] },
+  C443: { hkv:[['9530']],         strom:[['20635','P4']] },
+  C444: { hkv:[['9515'],['9540']],strom:[['20629','P1']] },
+  C445: { hkv:[['9524']],         strom:[['20654','P2']] },
+  C446: { hkv:[['9248']],         strom:[['20685','P3']] },
+  C321: { hkv:[['9302'],['9765']],strom:[['13452','']] },
+};
+
+const rkey   = n => String(n || '').replace(/\s+/g, '').toUpperCase();
+const isCode = k => /^(LAGER)?[ABC]\d{2,3}[A-C]?$/.test(k);
+const today  = () => document.getElementById('datum').value || '';
+
+/* ── gemerkte Zähler (nur auf diesem Gerät) ── */
+const LS_KEY = 'mafinex_meters_v1';
+function loadLearned() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function saveLearned(o) { try { localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch (e) {} }
+function getMeters(key) {
+  const b = METERS_BUILTIN[key] || {}, l = loadLearned()[key] || {};
+  const out = {};
+  ['hkv', 'strom', 'zyl'].forEach(t => {
+    const seen = new Set(), list = [];
+    (b[t] || []).concat(l[t] || []).forEach(e => { if (!seen.has(e[0])) { seen.add(e[0]); list.push(e); } });
+    if (list.length) out[t] = list;
+  });
+  return Object.keys(out).length ? out : null;
+}
+function rememberMeters() {
+  const L = loadLearned();
+  const add = (key, t, entry) => {
+    if (!isCode(key) || !entry[0].trim()) return;
+    const known = (METERS_BUILTIN[key] && METERS_BUILTIN[key][t] || []).concat((L[key] && L[key][t]) || []);
+    if (known.some(e => e[0] === entry[0].trim())) return;
+    L[key] = L[key] || {}; L[key][t] = L[key][t] || [];
+    L[key][t].push(entry.map(x => String(x || '').trim()));
+  };
+  hkvRows.forEach(d => add(rkey(d.raum), 'hkv', [d.nr]));
+  stromRows.forEach(d => add(rkey(d.raum), 'strom', [d.nr, d.anm === '–' ? '' : d.anm]));
+  zylinderRows.forEach(d => add(rkey(d.raum), 'zyl', [d.nr, d.typ, d.anzahl]));
+  saveLearned(L);
+  updateMemoInfo();
+}
+function updateMemoInfo() {
+  const el = document.getElementById('memoInfo'); if (!el) return;
+  const L = loadLearned(); const n = Object.keys(L).length;
+  el.textContent = n ? `${n} Raum/Räume mit gemerkten Nummern.` : 'Noch nichts gemerkt.';
+}
+function copyMemo() {
+  const txt = JSON.stringify(loadLearned(), null, 1);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => alert('Kopiert.'), () => alert(txt));
+  else alert(txt);
+}
+function clearMemo() { if (confirm('Gemerkte Zählernummern auf diesem Gerät löschen?')) { saveLearned({}); updateMemoInfo(); } }
+
+/* ── Räume → HKV / Strom / Zylinder automatisch ── */
+function ensureRoomRows(name, roomId) {
+  const key = rkey(name);
+  if (!isCode(key)) return;
+  const date = today();
+  const m = getMeters(key);
+  const mk = extra => Object.assign({ id: uid(), raum: name, auto: true, roomRef: roomId }, extra);
+  if (m) {
+    (m.hkv   || []).forEach(e => hkvRows.push(mk({ nr:e[0], stand:'', befestigung:'ok', ablesung:date, anm:'' })));
+    (m.strom || []).forEach(e => stromRows.push(mk({ nr:e[0], stand:'', ablesung:date, anm:e[1] || '' })));
+    (m.zyl   || []).forEach(e => zylinderRows.push(mk({ nr:e[0], typ:e[1] || '', anzahl:e[2] || '', zustand:'ok', anm:'' })));
+  } else if (!key.startsWith('LAGER')) {
+    // Nummern unbekannt: Zeilen mit vorbelegtem Raum, Nummern nur noch eintippen
+    hkvRows.push(mk({ nr:'', stand:'', befestigung:'ok', ablesung:date, anm:'' }));
+    stromRows.push(mk({ nr:'', stand:'', ablesung:date, anm:'' }));
+  }
+  // Zylinder aus der Schließanlage, deren Bezeichnung den Raumcode enthält
+  addCylRows(roomCyls(key), { raum: name, auto: true, roomRef: roomId });
+}
+function dropAutoRows(roomId) {
+  const untouched = r => r.roomRef === roomId && r.auto && !String(r.stand || '').trim();
+  hkvRows = hkvRows.filter(r => !untouched(r));
+  stromRows = stromRows.filter(r => !untouched(r));
+  zylinderRows = zylinderRows.filter(r => !(r.roomRef === roomId && r.auto));
+  renderHKV(); renderStrom(); renderZylinder();
+}
+function onRoomNameCommit(id) {
+  const room = rooms.find(r => r.id === id);
+  if (!room || room.metersDone) return;
+  const key = rkey(room.name);
+  if (isCode(key) && (getMeters(key) || roomCyls(key).length)) {
+    room.metersDone = true;
+    ensureRoomRows(room.name, id);
+    renderHKV(); renderStrom(); renderZylinder(); updateProgress();
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   AUSWAHL-FENSTER (generisch)
+═══════════════════════════════════════════════════════════ */
+let pk = null;
+function openPicker(cfg) {
+  pk = Object.assign({ sel: new Set(), q: '', chip: 'all' }, cfg);
+  document.getElementById('pkTitle').textContent = cfg.title;
+  document.getElementById('pkSearch').value = '';
+  document.getElementById('pkQuick').style.display = cfg.quick ? 'flex' : 'none';
+  document.getElementById('pickerModal').classList.add('open');
+  renderPicker();
+}
+function closePicker() { document.getElementById('pickerModal').classList.remove('open'); pk = null; }
+function pkSetQuery(v) { if (pk) { pk.q = v; renderPicker(); } }
+function pkSetChip(c)  { if (pk) { pk.chip = c; renderPicker(); } }
+function pkToggle(i) {
+  if (!pk) return;
+  const it = pk.items[i]; if (!it || it.done) return;
+  pk.sel.has(i) ? pk.sel.delete(i) : pk.sel.add(i);
+  renderPicker(true);
+}
+function renderPicker(keepScroll) {
+  const list = document.getElementById('pkList');
+  const top = keepScroll ? list.scrollTop : 0;
+  document.getElementById('pkChips').innerHTML = pk.chips.map(c =>
+    `<button type="button" class="chip ${pk.chip === c.id ? 'on' : ''}" onclick="pkSetChip('${c.id}')">${esc(c.label)}</button>`).join('');
+  const words = pk.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const vis = pk.items.filter(it =>
+    (pk.chip === 'all' || it.cats.includes(pk.chip)) && words.every(w => it.search.includes(w)));
+  let html = '', lastG = null;
+  vis.forEach(it => {
+    if (it.group !== lastG) { html += `<div class="pk-group">${esc(it.group)}</div>`; lastG = it.group; }
+    const sel = pk.sel.has(it.i);
+    html += `<button type="button" class="pk-item ${sel ? 'sel' : ''} ${it.done ? 'done' : ''}" onclick="pkToggle(${it.i})" ${it.done ? 'aria-disabled="true"' : ''}>
+      <span class="pk-box">✓</span>
+      <span class="pk-txt"><span class="pk-t">${esc(it.title)}</span><span class="pk-s">${esc(it.sub)}${it.done ? (it.sub ? ' · ' : '') + 'bereits eingetragen' : ''}</span></span>
+    </button>`;
+  });
+  list.innerHTML = html || '<div class="pk-empty">Keine Treffer.</div>';
+  list.scrollTop = top;
+  const n = pk.sel.size;
+  document.getElementById('pkCount').textContent = n ? `${n} ausgewählt` : 'Nichts ausgewählt';
+  document.getElementById('pkOk').textContent = n ? `${n} übernehmen` : 'Übernehmen';
+}
+function confirmPicker() {
+  if (!pk) return;
+  const chosen = pk.items.filter(it => pk.sel.has(it.i));
+  const fn = pk.onConfirm;
+  closePicker();
+  if (chosen.length && fn) fn(chosen);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && pk) closePicker(); });
+
+/* ── Räume wählen ── */
+function roomMeta(code) {
+  const m = /^(Lager )?([ABC])(\d{2,3})/.exec(code);
+  if (!m) return { b:'X', floor:'', ord:9 };
+  if (m[1]) return { b:m[2], floor:'UG · Lager', ord:-1 };
+  const d = m[3].length === 3 ? Number(m[3][0]) : 0;
+  return { b:m[2], floor: d === 0 ? 'EG' : d + '. OG', ord:d };
+}
+function openRoomPicker() {
+  const have = new Set(rooms.map(r => rkey(r.name)));
+  const items = ROOM_DATA.map(([code]) => {
+    const meta = roomMeta(code);
+    return { code, meta };
+  }).sort((x, y) => x.meta.b.localeCompare(y.meta.b) || x.meta.ord - y.meta.ord || x.code.localeCompare(y.code, 'de', { numeric:true }))
+    .map((r, i) => {
+      const group = `Gebäude ${r.meta.b} · ${r.meta.floor}`;
+      const known = !!getMeters(rkey(r.code));
+      return { i, title:r.code, sub: known ? 'Zähler bekannt' : '',
+        group, cats:[r.meta.b], search:(r.code + ' ' + group).toLowerCase(), done: have.has(rkey(r.code)) };
+    });
+  EXTRA_ROOMS.forEach(n => items.push({ i:items.length, title:n, sub:'', group:'Weitere Bereiche', cats:['X'], search:n.toLowerCase(), done: have.has(rkey(n)) }));
+  openPicker({
+    title: 'Räume auswählen', items,
+    chips: [{id:'all',label:'Alle'},{id:'A',label:'Gebäude A'},{id:'B',label:'Gebäude B'},{id:'C',label:'Gebäude C'},{id:'X',label:'Sonstige'}],
+    onConfirm: addRoomsFromPicker,
+  });
+}
+function addRoomsFromPicker(chosen) {
+  // leere, unbenutzte Raumspalten ersetzen
+  rooms.filter(r => !r.name.trim()).forEach(r => { delete checks[r.id]; });
+  rooms = rooms.filter(r => r.name.trim());
+  chosen.forEach(it => {
+    const id = uid();
+    rooms.push({ id, name: it.title, metersDone: true });
+    checks[id] = CHECK_ITEMS.map(() => 'ok');
+    ensureRoomRows(it.title, id);
+  });
+  rebuildCheckTable(); renderHKV(); renderStrom(); renderZylinder(); updateProgress();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCHLIESSANLAGE: Zylinder ⇄ Schlüssel (Verso CLIQ, Export 02.11.2026)
+═══════════════════════════════════════════════════════════ */
+// Zylinder: [Nr, Bezeichnung, Typ, Status I/L/V/D, Raumcodes, passende Schlüsselgruppen]
+const CYL_DATA = [["6.001","TG-Lager 2, B UG 32, 7Assets","MM","L","","M7"],["7.001","TG-Lager 1, B UG 31, osapiens","MM","I","","M11"],["8.001","","MM","I","","M12"],["9.001","Lager, B-134, anapur","MM","I","B134","M13"],["10.001","Lager, B-133, Agile Growth","MM","I","B133","M14"],["11.001","TG-Lager 5, B UG 35, Zwei","MM","I","","M15"],["12.001","TG-Lager 6, B -136, Frenvi","MM","I","B136","M16"],["13.001","TG-Lager 7, B UG 37, Famic","MM","I","","M17"],["14.001","Lager, B-138, mg","MM","I","B138",""],["2A.001","13, TG-Lager HM, A UG 1 5","MM","I","",""],["2.001","15, Schleuse/ELT, B UG 2 1","MM","I","",""],["2.002","16, Technik Aufzug, B UG 2 2","MM","I","",""],["2.003","19, Schleuse BMZ, A UG 1 7","MM","I","",""],["2.004","20, HKL-Anschüsse, A UG 1 1","MM","I","",""],["2.006","22, Tel-Kom-Anschluß, A UG 1 3","MM","I","",""],["2.007","23, ELT groß, A UG 1 4","MM","I","",""],["2A.002","24, TG-Lager HM, A UG 1 5","MM","I","",""],["2.008","28, Technik Aufzug, A UG 1 6","MM","I","",""],["60.001","","MM","I","",""],["Z10.001","11, Flur-TH / NB B 3 3","MM","L","",""],["Z18.001","8, Flur-TH / NB B 0 3","MM","I","",""],["15.001","Gebäudeverwaltung","MM","I","","A1,A3"],["61.001","24, Vorraum H, A, 00, 02 01","MM","I","",""],["61.002","28, Vorraum D, A, 00, 02 01","MM","I","",""],["56.005","Büro, A035","MM","I","A035",""],["1.001","Vortragssaal, A 011","MM","I","A011","M1,M1.3"],["1.002","Vortragssaal, A 011","MM","I","A011","M1,M1.3"],["19.001","Besprechungsraum A1, A021","MM","I","A021","M2"],["18.001","Besprechungsraum A2, A022","MM","I","A022","M3"],["16.001","Besprechungsraum A3, A023","MM","I","A023","M4"],["16.002","Besprechungsraum A3, A023","MM","I","A023","M4"],["4.001","42, TK, A, 00, (2) 01 01","MM","I","",""],["4.002","43, Abst., A, 00, (2) 01 01","MM","I","",""],["56.001","Büro, A031 MTZ-Empfang","MM","I","A031",""],["56.002","Büro, A032, Besprechungsraum","MM","I","A032",""],["56.003","Büro, A033","MM","I","A033",""],["59.001","Gebäudeverwaltung","MM","I","","A1,A4"],["59.002","Gebäudeverwaltung","MM","I","","A1,A4"],["59.003","48A, Büro, A 033","MM","I","A033",""],["58.001","Gebäudeverwaltung","MM","I","","A1"],["57.001","Gebäudeverwaltung","MM","I","","A1,A3"],["91.001","Büro, C411, Visual Abstract","MM","I","C411","A9.3,A9.4"],["91.002","Büro, C412, Visual Abstract","MM","I","C412","A9.3,A9.4"],["38.001","zZ in B 326a vmapit","MM","I","B326a","A14.4"],["91.003","Büro, C415, Visual Abstract","MM","I","C415","A9.3,A9.4"],["91.004","Büro, C416, Visual Abstract","MM","I","C416","A9.3,A9.4"],["23.001","","MM","I","","A6.2,A6.3,A6.4"],["23.002","","MM","I","","A6.2,A6.3,A6.4"],["23.003","","MM","I","","A6.2,A6.3,A6.4"],["23.004","","MM","I","","A6.2,A6.3,A6.4"],["23.005","","MM","I","","A6.2,A6.3,A6.4"],["23.006","","MM","I","","A6.2,A6.3,A6.4"],["23.007","","MM","I","","A6.2,A6.3,A6.4"],["23.008","","MM","I","","A6.2,A6.3,A6.4"],["22.001","74, Lager, B033","MM","I","B033",""],["20.001","TG Lager, B-139, Replique","MM","I","B139",""],["21.001","79, Abstellr. A33, Moser","MM","I","",""],["3.001","74A, Müllraum Außentür","MM","I","",""],["2.009","75, ELT/TK-Raum, A 0 2","MM","I","",""],["2.010","76, ELT, B 0 2","MM","I","",""],["F001","77, FSK","M","I","",""],["F002","78, Feuerwehrbedienfeld","M","I","",""],["62.001","79, Tür A2 zu Innenh. (bei Flur01)","MM","I","",""],["63.001","80, Fluchttür Innenhof","MM","I","",""],["63.002","81, Fluchttür Innenhof","MM","I","",""],["Z17.001","7, Flur-TH / NB A 12","MM","I","",""],["Z12.001","8, Flur-TH / NB B 1 1","MM","I","",""],["Z6.001","9, Flur-TH/NB Bereich A11","MM","I","",""],["Z3.001","","MM","I","","A12,A36,A7"],["23.014","","MM","I","","A6.4"],["Z17.002","-Textilerei","MM","I","",""],["5.001","18,Flur-TH/ Loggia, B, 01, B2, 02 01","MM","I","",""],["5.002","19,Flur-TH/ Loggia, B, 01, B1, 01 01","MM","I","",""],["5.003","20,Flur-TH/ Loggia, B, 01, B2, 02 02","MM","I","",""],["32.001","Büro, B111, LuminaByte","MM","I","B111","A10"],["86.001","","MM","I","","A47"],["64.001","Büro, C134, return true","MM","L","C134","A32"],["53.001","38, Büro, A 111, VDI","MM","I","A111","A25"],["53.002","42, Büro, A 114, VDI","MM","I","A114","A25"],["65.001","Büro, C113, myBuddy","MM","L","C113","A33"],["65.002","","MM","L","","A33"],["54.001","","MM","I","","A26"],["45.004","(Bereichstür)","MM","I","","A17"],["45.005","16, Flur B32 zur Brücke (hinten)","MM","I","","A17"],["92.001","Büro, C315, Keyspot GmbH","MM","I","C315","A50"],["71.001","","MM","I","","A36"],["71.002","Büro, B333, CloudRail","MM","I","B333","A36"],["36.001","01-T06, Büro, C 116, netlution","MM","I","C116","A12"],["36.002","","MM","I","","A12"],["26.001","Büro, B335a, Powerberatung","MM","I","B335a","A7"],["26.002","Büro, B335b, Powerberatung","MM","I","B335b","A7"],["43.001","Büro, B121, NFZ | Transporter","MM","I","B121","A16.1,A16.2"],["43.002","Büro, B126b, NFZ | Transporter","MM","I","B126b","A16.1,A16.2"],["43.003","","MM","I","","A16.1,A16.2"],["44.001","","MM","I","","A16.1"],["51.001","Büro, C338, (INF e.G.) rightflow GmbH","MM","I","C338","A23"],["81.001","","MM","I","","A45"],["81.002","Büro, C131, Arki Globe","MM","I","C131","A45"],["23.009","","MM","I","","A6.4"],["48.001","","MM","I","","A20"],["48.002","52, Büro, A131(b), Inoviga","MM","I","A131","A20"],["23.010","Büro, C31_, Kite IT","MM","I","","A6.4"],["23.011","","MM","I","","A6.4"],["24.001","","MM","I","","A6.2"],["23.012","","MM","I","","A6.4"],["23.013","","MM","I","","A6.4"],["25.001","","MM","I","","A6.3"],["2.011","75, TK-Raum, A 0 2","MM","I","",""],["2.012","78, ELT/TK-Raum, A 1 2","MM","I","",""],["2.013","79, TK-Raum, B 1 2","MM","I","",""],["2.014","80, ELT, B 1 2","MM","I","",""],["Z14.001","7, Flur-TH / NB A 2 3","MM","I","",""],["Z11.001","","MM","L","","A1,A15.2,A15.3,A3,A35,A44.1,A44.2,A44.3"],["Z13.001","10, Flur-TH / NB A 2 3","MM","I","",""],["Z16.001","","MM","I","",""],["5.004","18,Flur-TH/ Loggia, B, 02, B2, 02 01","MM","I","",""],["5.005","19,Flur-TH/ Loggia, B, 02, B1, 01 01","MM","I","",""],["5.006","20,Flur-TH/ Loggia, B, 02, B2, 02 02","MM","I","",""],["47.001","","MM","I","","A19"],["47.002","","MM","I","","A19"],["50.001","Büro, C114, AIDATACHAMPIONS","MM","I","C114","A22"],["45.001","Büro, C123, Healthii","MM","I","C123","A17"],["45.002","Büro, C124, Healthii","MM","I","C124","A17"],["46.001","Büro, C237. Seed-Raum","MM","I","C237",""],["88.001","Büro, C234, Icodos","MM","I","C234",""],["72.001","Büro, 7Assets, C225","MM","I","C225","A34"],["89.001","","MM","L","","A44.2,A44.3"],["89.002","58, Bü/ NB1, B, 02, (1), 01 02","MM","I","","A44.2,A44.3"],["73.001","Büro, C135, Bayescase","MM","I","C135","A35"],["42.001","","MM","I","","A15.2"],["41.001","","MM","I","","A15.2,A15.3"],["41.002","","MM","I","","A15.2,A15.3"],["74.001","Büro, B211, Replique","MM","I","B211","A38"],["87.001","Büro, B111, osapiens","MM","I","B111","A48"],["74.002","Büro, B211 (2), Replique","MM","I","B211","A38"],["52.001","04-T01, Büro C 411 OPASCA","MM","I","C411","A24"],["52.002","64, Büro B 221 OPASCA","MM","I","B221","A24"],["87.003","Büro B115, osapiens","MM","I","B115","A48"],["52.003","Büro, B125a","MM","I","B125a","A24"],["2.015","77, ELT/TK-Raum, A 2 2","MM","I","",""],["2.016","78, TK-Raum, B 2 2","MM","I","",""],["2.017","79, ELT, B 2 2","MM","I","",""],["2.018","80, ELT, B 3 2","MM","I","",""],["Z4.001","","MM","L","","A8.2,A8.3"],["Z8.001","(Bereichstür)","MM","I","","A46"],["Z5.001","","MM","L","","A1,A3,A9.3,A9.4"],["Z7.001","(Bereichstür)","MM","I","","A11.1,A30"],["38.006","76, Büro, B336 (Reserve)","MM","I","B336","A14.4"],["5.007","12,Flur-TH/Innenh., A, 03, A2, 02 01","MM","I","",""],["5.008","13, Flur-TH/Loggia, B, 03, B1, 01 01","MM","I","",""],["Z4.002","(Bereichstür)","MM","I","","A8.3"],["5.009","18, Flur-TH/Loggia, B, 03, B2, 02 01","MM","I","",""],["5.010","19, Flur-TH/Loggia, B, 03, B1, 01 02","MM","I","",""],["5.011","20, Flur-TH/Loggia, B, 03, B2, 02 02","MM","I","",""],["30.001","Tech-Lab C141","MM","I","C141",""],["30.002","","MM","I","","A9.2,A9.3"],["31.001","41, Bü/NB1, A, 03, (1), 03 01","MM","I","",""],["30.003","","MM","I","",""],["30.004","43, Bü/NB1, A, 03, (1), 04 02","MM","I","",""],["27.001","9","MM","I","","A8.2,A8.3"],["27.003","Schiebetür, Empfang Atrium rechts","MM","I","","A8.2,A8.3"],["28.001","","MM","I","","A8.2"],["27.004","","MM","I","","A8.2,A8.3"],["27.005","","MM","I","","A8.2,A8.3"],["27.006","","MM","I","","A8.2,A8.3"],["27.007","","MM","I","","A8.2,A8.3"],["29.001","51, TRH-Bü/ NB 2, A, 03, 14 02","MM","I","",""],["33.001","53, Büro2/NB3, A, 03, (3), 08 01","MM","I","","A11.1"],["69.001","(Bereichstür)","MM","L","","A11.1,A11.2"],["34.001","Büro, C311, Frenvi","MM","I","C311","A11.1,A11.2"],["70.001","Büro, A331a, anapur","MM","I","A331a","A30"],["70.002","Büro, A331b, anapur","MM","I","A331b","A30"],["37.001","","MM","I","","A13"],["37.002","","MM","I","","A13"],["37.003","","MM","I","","A13"],["37.004","","MM","I","","A13"],["37.005","","MM","I","","A13"],["37.006","","MM","I","","A13"],["75.001","","MM","I","","A40"],["76.001","Büro, C424, Syntheria GmbH","MM","L","C424","A41"],["77.001","Büro, C 235, Solve 42","MM","I","C235","A37"],["78.001","Büro, C323, Elevating Patterns GmbH","MM","I","C323","A39"],["79.001","Büro, C441, Resourcly","MM","I","C441","A42"],["79.002","Büro, C442, Resourcly","MM","I","C442","A42"],["49.001","A21.0XX - SaleUp Digital GmbH","MM","I","","A21"],["49.002","A21.0XX - SaleUp Digital GmbH","MM","I","","A21"],["38.002","03-T05, Büro, C 315, Codungpeople","MM","I","C315","A14.4"],["38.003","03-T06, Büro, C 316, Codungpeople","MM","I","C316","A14.4"],["39.001","73, Büro3/NB3, B, 03, (3), 12 01","MM","I","",""],["40.001","74, Büro4/NB3, B, 03, (3), 13 01","MM","I","",""],["38.004","75, Bü/NB3, B, 03, (3), 14 01","MM","I","","A14.4"],["38.005","76, Bü/NB3, B, 03, (3), 14 02","MM","I","","A14.4"],["2.019","79, TK-Raum, B 3 2","MM","I","",""],["2.020","78, ELT/TK-Raum, A 3 2","MM","I","",""],["2.021","77, Abst. A 3 2 (Reserve)","MM","I","",""],["2.022","78, Archiv, A 1 2","MM","I","",""],["56.004","Büro, A034","MM","I","A034",""],["68.001","","M","L","","A31"],["68.002","68, Bü/NB2,B 02, (02)","M","I","","A31"],["66.001","Büro, B123, Agile Growth","MM","L","B123","A29"],["67.001","","MM","L","","A28"],["67.002","","MM","L","","A28"],["67.003","Büro, B313, Stick4R","MM","L","B313","A28"],["66.002","","MM","L","","A29"],["66.003","Büro, B125a, Agile Growth","MM","L","B125a","A29"],["45.003","","MM","L","","A17"],["50.002","Büro, C115, AIDATACHAMPIONS","MM","I","C115","A22"],["80.001","VERBLEIB PRÜFEN","MM","L","",""],["82.001","","MM","I","","A44.1,A44.2"],["82.002","Büro, B326, Tronity","MM","I","B326","A44.2"],["82.003","Büro, B326, Tronity","MM","I","B326","A44.2"],["82.004","Büro, B321, Tronity","MM","I","B321","A44.2"],["83.001","","MM","L","",""],["82.005","Büro, B322, Tronity","MM","L","B322","A44.2"],["82.006","Bereichstür, B13","MM","L","","A44.1,A44.2"],["84.001","Büro, B233, Famic Technologies","MM","I","B233",""],["84.002","Büro, B232, Famic Technologies","MM","I","B232",""],["82.007","","MM","L","","A44.1,A44.2"],["82.008","","MM","L","","A44.1,A44.2"],["85.001","Büro, C111, Eva Boller Engineering & Consult","MM","L","C111","A46"],["87.002","Büro B112, osapiens","MM","L","B112","A48"],["87.004","Teek. B11, osapiens","MM","L","","A48"],["79.003","Büro, C443, Resourcly","MM","I","C443","A42"],["82.009","","MM","L","","A44.1,A44.2"],["82.010","","MM","L","","A44.1,A44.2"],["89.003","","MM","L","","A44.2,A44.3"],["89.004","","MM","L","","A44.2,A44.3"],["89.005","","MM","L","","A44.2,A44.3"],["74.003","Büro, B212, Rreplique","MM","L","B212","A38"],["90.001","Büro, C444, Resourcly","MM","I","C444","A42,A42.1,A42.2"],["90.002","","MM","L","","A42,A42.2"],["Z5.002","","MM","L","","A1,A3,A9.3,A9.4"],["48.003","53, Büro, A132, Inoviga","MM","L","A132","A20"],["48.004","54, Büro, A133, Inoviga","MM","L","A133","A20"],["49.003","Büro, C325, SaleUp Digital GmbH","MM","L","C325","A21"],["71.003","Büro, B326, THEM Consulting","MM","L","B326","A36"],["93.001","","MM","L","","A51,A52"],["93.002","","MM","L","","A1,A52"],["93.003","A13.0XX + A46.0XX + A52.0XX","MM","L","","A52"],["93.004","Seed-Raum, C238, Kyanit","MM","L","C238","A52"],["48.005","55, Büro, A134, Inoviga","MM","L","A134","A20"],["34.002","Büro, C312, Frenvi","MM","L","C312","A11.1,A11.2"],["74.004","Büro, B213, Replique","MM","L","B213","A38"],["66.004","Büro, B125b, Agile Growth","MM","L","B125b","A29"],["86.002","","MM","L","","A47"],["87.005","Büro, C412, osapiens","MM","L","C412","A48"],["49.004","Büro, C326, SaleUp Digital GmbH","MM","L","C326","A21"],["Z4.005","(Bereichstür)","MM","L","","A8.2,A8.3"],["74.005","Büro, B214, Replique","MM","L","B214","A38"],["74.006","Büro, B215, Replique","MM","L","B215","A38"],["48.006","Büro, A123, Liftric","MM","L","A123","A20"],["75.002","","MM","L","","A40"],["56.006","Büro, A036, Teeküche","MM","L","A036",""],["Z4.003","(Bereichstür)","MM","L","","A8.2,A8.3"],["52.004","04-T19, Teeküche C42, OPASCA","MM","L","","A24"],["52.005","Büro, B125b","MM","L","B125b","A24"],["52.006","04-T36, Teeküche C43, OPASCA","MM","L","","A24"],["49.005","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["49.006","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["86.003","","MM","L","","A47"],["52.007","04-T24, Büro, C 427, OPASCA","MM","L","C427","A24"],["52.008","04-T18, Büro, C 424, OPASCA","MM","L","C424","A24"],["52.009","","MM","L","","A24"],["85.002","","MM","L","","A46"],["49.007","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["49.008","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["2.023","-01-T01 Technik","MM","L","",""],["2.024","-01-T06 Elektro","MM","L","",""],["2.025","00-T01 Stuhllager","MM","L","",""],["94.001","00-T02 Besprechung R","MM","L","",""],["95.001","00-T03 Besprechung R","MM","L","",""],["96.001","00-T04 Besprechungsraum C4","MM","L","",""],["97.001","00-T05 Besprechungsraum C4","MM","L","",""],["56.011","Bereichstür MTZ-Verwaltung A 03","MM","L","",""],["56.012","Büro, A135, CR","MM","L","A135",""],["2.026","00-T17 Teeküche","MM","L","",""],["98.001","00-T20 Besprechungsraum C3","MM","L","",""],["99.001","00-T21 Besprechungsraum C2","MM","L","",""],["100.001","00-T22 Besprechungsraum C1","MM","L","",""],["2.027","00-T23 Netzwerk","MM","L","",""],["2.028","00-T24 Elektro","MM","L","",""],["56.013","Lager, B126b, mg","MM","I","B126b",""],["56.007","Teeküche A03","MM","L","",""],["56.008","Abstellraum A02 (Event)","MM","L","",""],["59.004","","MM","L","",""],["59.005","","MM","L","",""],["101.001","00-T34 Küche","MM","L","",""],["101.002","00-T35 Spielraum","MM","L","",""],["101.003","00-T36 Abstellraum","MM","L","",""],["101.004","00-T37 Schlafraum","MM","L","",""],["101.005","00-T38 Schlafraum","MM","L","",""],["101.006","00-T41 Flur C3","MM","L","",""],["101.007","00-T43 Schl.-Schalter","M","L","",""],["56.009","Büro, A134, CS","MM","L","A134",""],["56.010","Werkstatt, B033, MTZ","MM","L","B033",""],["5.012","01-T12 Loggia","MM","L","",""],["2.029","01-T25 Netzwerk","MM","L","",""],["2.030","01-T26 Elektro","MM","L","",""],["5.013","01-T29 Loggia","MM","L","",""],["5.014","01-T30 Loggia","MM","L","",""],["2.031","","MM","L","",""],["103.001","Büro, C423, AI Supervision","MM","I","C423","A57,A58"],["103.002","Büro, C423, AI Supervision","MM","L","C423","A57,A58"],["102.001","Büro, C221, AI Supervision GF","MM","I","C221","A57"],["103.003","AI Supervision","MM","L","","A57,A58"],["103.004","AI Supervision","MM","L","","A57,A58"],["103.005","AI Supervision","MM","L","","A57,A58"],["5.015","02-T12 Loggia","MM","L","",""],["105.001","Büro, C114, Kubidat GmbH","MM","I","C114","A59,A60"],["105.002","Büro, B122, deine.energy","MM","L","B122","A59,A60"],["104.001","","MM","L","","A59"],["2.032","02-T25 Netzwerk, C228","MM","L","C228",""],["2.033","02-T26 Elektro, C229","MM","L","C229",""],["5.016","02-T29 Loggia","MM","L","",""],["5.017","02-T30 Loggia","MM","L","",""],["107.001","Büro, C327, yourmaid","MM","L","C327","A61,A62"],["107.002","","MM","L","","A61,A62"],["107.003","","MM","L","","A61,A62"],["107.004","","MM","L","","A61,A62"],["107.005","","MM","L","","A61,A62"],["107.006","","MM","L","","A61,A62"],["107.007","","MM","L","","A61,A62"],["106.001","02-T42 Büro, C138, Conias GF","MM","L","C138","A61"],["107.008","","MM","L","","A61,A62"],["2.034","02-T46 Elektro 1.BA","MM","L","",""],["109.001","","MM","L","","A63,A64"],["109.002","","MM","L","","A63,A64"],["108.001","","MM","L","","A63"],["109.003","","MM","L","","A63,A64"],["109.004","","MM","L","","A63,A64"],["109.005","","MM","L","","A63,A64"],["5.018","03-T12 Loggia","MM","L","",""],["2.035","03-T25 Netzwerk","MM","L","",""],["2.036","03-T26 Elektro","MM","L","",""],["5.019","03-T29 Loggia","MM","L","",""],["5.020","03-T30 Loggia","MM","L","",""],["110.001","Büro, B235, Reportix","MM","L","B235","A65"],["110.002","Büro, B235, Reportix","MM","L","B235","A65"],["112.001","","MM","L","","A66"],["113.001","Büro, C311, P&H Cloud Solutions UG","MM","I","C311","A66,A67"],["113.002","Büro, C239, Teraform Europe GmbH","MM","I","C239","A66,A67"],["111.001","Büro, C421, UhuPay","MM","L","C421","A68"],["111.002","Büro, C422, UhuPay","MM","L","C422","A68"],["5.021","04-T12 Loggia","MM","L","",""],["5.022","04-T13 Loggia","MM","L","",""],["2.037","04-T25 Netzwerk","MM","L","",""],["2.038","04-T26 Elektro","MM","L","",""],["5.023","04-T29 Loggia","MM","L","",""],["5.024","04-T30 Loggia","MM","L","",""],["52.010","04-T34 Büro, C433, OPASCA","MM","L","C433","A24"],["52.011","","MM","L","","A24"],["52.012","04-T39 Büro","MM","L","","A24"],["52.013","04-T40 Büro","MM","L","","A24"],["52.014","04-T41 Büro","MM","L","","A24"],["52.015","04-T42 Büro","MM","L","","A24"],["114.01","A332, Büro","MM","L","A332",""],["115.01","","MM","L","","A70"],["52.016","04-T19 Teeküche C42, OPASCA","MM","L","","A24"],["116.01","03-T3_ Büro C33_, Elaspix (GF) - R","MM","L","",""],["117.01","03-T35 Büro C334, Elaspix","MM","L","C334",""],["117.02","03-T3_ Büro C33_, Elaspix - R","MM","L","",""],["118.01","Büro, C421, AIR GmbH","MM","L","C421","A73"],["119.01","Büro, C423, AIR GmbH","MM","L","C423","A74"],["119.02","","MM","L","",""],["119.03","Büro, C422, AIR GmbH","MM","L","C422","A74"],["120.01","Büro, C315, KLQC IT","MM","L","C315",""],["121.01","02-T22 Büro, C227, KLQC IT","MM","L","C227",""],["27.008","","MM","L","","A8.2,A8.3"],["27.009","","MM","L","","A8.2,A8.3"],["115.002","","MM","L","","A69,A70"],["49.009","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["78.002","Büro, C324, Elevating Patterns GmbH","MM","L","C324","A39"],["119.004","Büro, C427, AIR GmbH","MM","L","C427","A74"],["123.01","Büro, C312, Canope (Mitarb.)","MM","L","C312","A77,A78"],["124.01","01-T16, Büro, C122, EA- XPERTS","MM","L","C122","A79"],["125.01","-T__, Büro, R","MM","L","","A80"],["126.01","Büro, B311a, Future Next","MM","L","B311a","A81"],["127.01","Büro, C132, Bopuls","MM","I","C132","A82"],["128.01","Büro, C215, kjur","MM","L","C215","A83"],["129.01","Büro, C112, Rapinotech","MM","L","C112","A84"],["130.01","(GF)","MM","L","",""],["131.01","Büro, C133, Vulcan Energie","MM","L","C133",""],["132.01","Büro, A321c, Certirex GF","MM","L","",""],["133.01","Büro, C331, 20squares","MM","I","C331","A88"],["134.01","Büro, C031, istari.ai","MM","L","C031",""],["135.01","Büro, C032, istari.ai","MM","L","C032",""],["121.02","02-T23 Büro, C226, KLQC IT","MM","L","C226",""],["114.02","CHECKEN!","MM","L","",""],["28.002","","MM","L","","A8.2"],["27.011","","MM","L","","A8.2,A8.3"],["27.012","","MM","L","","A8.2,A8.3"],["49.011","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["126.02","Büro, B311b, Future Next","MM","L","B311b","A81"],["49.010","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["55.002","70, Büro, B 126b, Seed 2","MM","L","B126b","A27"],["118.02","","MM","L","",""],["52.017","","MM","L","","A24"],["52.018","","MM","L","","A24"],["52.019","04-T05, Büro, C415, OPASCA","MM","L","C415","A24"],["111.03","Büro, C426, UhuPay","MM","L","C426","A68"],["52.020","","MM","L","","A24"],["121.03","","MM","L","",""],["87.006","","MM","L","","A48"],["87.007","","MM","L","","A48"],["115.04","","MM","L","","A70"],["111.04","","MM","L","","A68"],["Z4.004","07, Bereichstür, A22 zu TH2","MM","L","",""],["Z4.006","17, Bereichstür, A22 zu TH1","MM","L","",""],["48.007","Bereichstür, A22, Liftric","MM","I","","A20"],["126.03","Büro, B314, Future Next","MM","L","B314","A81"],["27.015","","MM","L","","A8.2,A8.3"],["27.016","","MM","L","","A8.2,A8.3"],["52.021","","MM","L","","A24"],["87.008","","MM","L","","A48"],["87.009","","MM","L","","A48"],["115.05","","MM","L","","A70"],["32.002","Büro, B112, LuminaByte","MM","I","B112","A10"],["77.002","","MM","L","","A37"],["56.014","Büro, A136","MM","L","A136",""],["87.010","(Bereichstür)","MM","L","","A24,A24/1,A48"],["87.011","Büro, B012, osapiens","MM","L","B012","A48"],["87.012","","MM","L","","A48"],["87.013","","MM","L","","A48"],["87.014","","MM","L","","A48"],["87.015","","MM","L","","A48"],["87.016","","MM","L","","A48"],["87.017","","MM","L","","A48"],["72.002","Büro, 7Assets, C213","MM","I","C213","A34"],["49.012","A21.0XX - SaleUp Digital GmbH","MM","L","","A21"],["71.004","","MM","L","","A36"],["41.003","","MM","L","","A15.2,A15.3"],["88.002","Büro, C236, Icodos","MM","L","C236",""],["121.04","02-T__ Büro, C224, KLQC IT","MM","L","C224",""],["126.04","Büro, B313, Future Next","MM","L","B313","A81"],["136.01","Büro, C212, flexC","MM","L","C212","A91"],["137.01","Büro, C232, HKTW","MM","L","C232","A92"],["138.01","Büro, C313, CS-Consulting GmbH","MM","L","C313","A93"],["139.01","Büro, C336, TEP GmbH","MM","I","C336","A94"],["140.01","Büro, C222, Attek Services GmbH","MM","L","C222","A95"],["141.01","Büro, C416, ArrowHacks","MM","L","C416","A96"],["142.01","Lager C-142, anapur","M","L","C142","M21.1,M21.2"],["143.01","Lager, C-141, mg","M","L","C141",""],["144.01","Lager, C-143, AGATA","M","L","C143",""],["145.01","Lager, C-144, yourmaid","M","L","C144","M24.1,M24.2"],["146.01","Lager, C-145, mg","M","L","C145","M25.1,M25.2"],["2.039","Technik, C-146, MTZ","MM","L","C146",""],["151.01","Lager Bistro","MM","L","","A101"],["2.040","Schleuse TG","MM","L","",""],["147.01","Büro, C214, Brandeis Consulting","MM","I","C214","A97"],["148.01","Büro, C339","MM","I","C339","A98"],["149.01","Büro, C321, Naeo Technologies","MM","L","C321","A99"],["150.01","Büro, C335, TAXialist","MM","L","C335","A100"],["151.02","Bistro Flur","MM","L","","A101"],["151.03","Bistro Küche C 041","MM","L","C041","A101"],["151.04","Bistro Außentür","MM","L","","A101"],["2.041","ELT-UV-Schrank","M","L","",""],["2.042","ELT-UV-Schrank","M","L","",""],["2.043","ELT-UV-Schrank","M","L","",""],["2.044","ELT-UV-Schrank","M","L","",""],["2.045","ELT-UV-Schrank","M","L","",""],["152.01","Büro, B224, Loady GmbH","MM","L","B224",""],["152.02","","MM","L","",""],["126.05","Büro, B312, Future Next","MM","L","B312","A81"],["131.02","Büro, B231, Vulcan Energie","MM","L","B231",""],["70.003","","MM","L","","A30"],["47.003","","MM","L","","A19"],["126.06","Büro, B315, Future Next","MM","L","B315","A81"],["71.005","Büro, B331, Cloudrail","MM","L","B331","A36"],["71.006","Büro, B332, Cloudrail","MM","L","B332","A36"],["34.003","","MM","L","","A11.1,A11.2"],["34.004","","MM","L","","A11.1,A11.2"],["56.015","Büro, A121a, CR + CS","MM","L","A121a",""],["56.016","Büro, A135, KSE","MM","L","A135",""],["56.017","Büro, A124, mobiler Arbeitsplatz","MM","L","A124",""],["56.018","Büro, A125, Besprechung","MM","L","A125",""],["48.008","Büro, A231b, Liftric","MM","L","A231b","A20"],["48.009","Büro, A233, Liftric","MM","L","A233","A20"],["48.010","Büro, A234, Liftric","MM","L","A234","A20"],["34.005","Lager, B-136, Frenvi","MM","L","B136","A11.1,A11.2"],["72.003","","MM","L","","A34"],["135.02","Büro, C034, istari.ai","MM","L","C034",""],["153.01","Büro, C211, GFGK Gesellschaft","MM","L","C211",""],["154.01","Büro, C411, Recall Space","MM","L","C411",""],["84.003","Büro, B231, Famic Technologies","MM","I","B231",""],["88.003","Büro, C211, Icodos","MM","L","C211",""],["26.003","Büro, B334, Powerberatung","MM","L","B334","A7"],["155.01","Büro, C425, GbR","MM","L","C425",""],["156.01","Büro, C231, temperm","MM","L","C231",""],["157.01","Büro, A225, its REAL Media","MM","I","A225",""],["158.01","","MM","L","",""],["72.004","","MM","L","","A34"],["135.03","Büro, C035, istari.ai","MM","L","C035",""],["51.002","Büro, C333, (INF e.G.) rightflow GmbH","MM","I","C333","A23"],["85.003","","MM","L","","A46"],["84.004","Büro, B234, Famic Technologies","MM","I","B234",""],["32.003","Büro, B115, LuminaByte","MM","I","B115","A10"],["147.02","Büro, C216, Brandeis Consulting","MM","I","C216","A97"],["88.004","","MM","L","",""],["140.02","","MM","L","","A95"],["74.007","Büro, B226, Replique","MM","L","B226","A38"],["26.004","Büro, B331, Powerberatung","MM","I","B331","A7"],["135.04","Büro, C033, istari.ai","MM","L","C033",""],["134.02","Büro, C031, Zwischentür, istari.ai","MM","L","C031",""],["Z1.002","","EM","L","",""],["Z1.003","zZt. Teeküche, A22, Liftric","EM","I","",""],["Z1.004","","EM","L","",""],["Z1.005","zZt. Büro, A131, Finanzen (mg)","EM","I","A131",""],["Z1.006","Bereichstür B23 (Reportix)","EM","I","",""],["Z1.008","ehem. Atrium, elektr. Außentür","EM","I","",""],["Z1.009","Serverschrank in C -132","E","I","C132",""],["Z1.010","Bereichstür, B33 (CloudRail)","EM","I","",""],["Z1.011","Bereichstür, B21, Replique","EM","I","",""],["Z1.012","Serverraum B","EM","I","",""],["Z1.014","Bereich C01, O-lab, C011, osapiens","EM","I","C011",""],["Z1.013","Büro, B 323, Skiy31","EM","I","B323",""],["Z1.015","zZt. Büro, A138, Finanzen (mg)","EM","I","A138",""],["Z1.016","Teeküche B02","EM","I","",""],["Z1.017","Teeküche B12","EM","I","",""],["Z1.018","Teeküche B22","EM","I","",""],["Z1.019","Teeküche B32","EM","I","",""],["Z1.020","Büro, A121a","EM","I","A121a",""],["Z1.022","","EM","L","",""],["Z1.024","Büro, A137, AE","EM","I","A137",""],["Z1.025","","EM","L","",""],["Z1.026","Küche, A02 Mafinex","EM","I","",""],["Z1.027","zZ hintere Tür der Lounge","EM","I","",""],["Z1.028","Schiebetür, Empfang Atrium links","EM","I","",""],["Z1.029","Teeküche C02","EM","I","",""],["Z1.030","Büro, A121b","EM","I","A121b",""],["Z1.032","Bereichstür, B31, Future Next","EM","I","",""],["Z1.033","","EM","L","",""],["Z1.034","50, Kopierraum, A 038 Verwaltung","MM","I","A038",""],["Z1.036","(zuletzt A32)","EM","L","",""],["Z1.037","","EM","L","",""],["Z1.039","Serverraum C","EM","I","",""],["Z1.040","Lounge Flur C1","EM","L","",""],["Z1.042","Bereichstür, A23, Liftric","EM","I","",""],["Z1.045","00-T42 seitliche Aussentür KiTa","EM","L","",""],["Z1.046","Außentür zur Kita (Zugangskontrolle)","EM","L","",""],["Z1.047","Bereichstür C03, istari.ai","EM","L","",""],["Z1.048","Bereichstür C11","EM","I","",""],["Z1.049","Teeküche C12","EM","I","",""],["Z1.050","Bereichstür, A12, mg","EM","L","",""],["Z1.051","Bereichstür A33","EM","L","",""],["Z1.052","Teeküche C22","EM","I","",""],["Z1.053","Flur TH C2 (Bereich C23)","EM","L","",""],["Z1.054","Bereichstür C31 (CS-Consult, APNEA, Canope)","EM","L","",""],["Z1.055","Teeküche C32","EM","I","",""],["Z1.056","Flur TH C2 (zZ. Bereich C21)","EM","L","",""],["Z1.057","Bereichstür C41 (CBR, Amplitrain, ArrowHacks)","EM","L","",""],["Z1.058","Teeküche C13","EM","I","",""],["Z1.059","Flur TH C2 (THC, Air GmbH)","EM","L","",""],["Z1.060","Medienschrank Lounge C02","E","L","",""],["Z1.061","Bereichstür A13 (mg-Verwaltung)","EM","L","",""],["Z1.062","","EM","L","",""],["Z1.063","Büro. C439, Aliru, Studioraum","EM","L","C439",""],["Z1.064","Büro, A133","EM","I","A133",""],["Z1.066","zZt. Büro, B322, Tronity","EM","L","B322",""],["Z1.067","69, Labor, B024a, Smart Demonstrator","EM","L","B024a",""],["Z1.079","Bereichstür, C44, resourcly","EM","L","",""],["Z1.076","Bereichstür C 14 (Tech-Lab)","EM","L","",""],["Z1.077","Bereichstür C 24 (Hub1)","EM","L","",""],["Z1.078","Bereichstür C 34 (Hub2)","EM","L","",""],["Z1.075","Treppenhaus C04 Aufzug","EM","L","",""],["Z1.044","Flur C2 Innenhof zu B2","EM","I","",""],["Z1.065","19, Bt. A, Atrium HE 01 (J-H-Str.)","EM","I","",""],["Z1.068","13, Bt. A, Flur/TH2, zum Innenhof zu B","EM","I","",""],["Z1.069","15, Bt. B, Flur/TH1 zum Innenhof zu A","EM","I","",""],["Z1.070","14, Bt. B, Flur/TH1 Innenhof zu C1","EM","I","",""],["Z1.071","00-T15, Bt. C, Flur/TH1 Innenhof zu B1","EM","I","",""],["Z1.072","Bt. B, Flur/TH2 zum Innenhof zu A","EM","I","",""],["Z1.073","16, Bt. B, Flur/TH2 zum Innenhof zu C","EM","I","",""],["Z1.074","Außentür Neubau MTZ-2b","EM","I","",""],["Z1.085","Flur C2 Außenstellplätze","EM","I","",""],["Z1.086","Bereichstürzylinder","EM","L","",""],["Z1.087","Bereichstür A02, mg","EM","I","",""],["Z1.088","Mediensäule Schl.-Schalter","E","I","",""],["Z1.092","TG-Rolltor (NEU)","E","I","",""],["Z1.007","Bereichstür, A32, TUMO","EM","I","",""],["Z1.021","Büro, A122, TUMO-Leitung","EM","I","A122",""],["Z1.023","Büro, A223, TUMO- Aufnahmestudio","EM","I","A223",""],["Z1.031","Bereichtür, A11, TUMO","EM","I","",""],["Z1.035","Büro, A222, TUMO-Verwaltung","EM","I","A222",""],["Z1.038","Bereichstür, A21, TUMO","EM","I","",""],["Z1.080","Musikstudio, A224, TUMO","EM","I","A224",""],["Z1.081","Bereichstür, A22, TUMO","EM","I","",""],["Z1.082","Bereichstür (Richtung Aufzug), A3, TUMO","EM","I","",""],["Z1.083","Bereichstür, A31, TUMO","EM","I","",""],["Z1.089","","EM","L","",""],["Z1.090","zZt. Büro, C316, its Real Media","EM","L","C316",""],["Z1.091","Büro, C421, TokenPay","EM","I","C421",""],["Z1.084","Bereichstür B11, LuminaByte","EM","I","",""],["Z1.093","Bereichstür B22, Replique","EM","L","",""],["Z1.094","Innenhof B2-C2","EM","L","",""]];
+// Elektronische Schlüssel: [Gruppe, Bezeichnung, [[Schlüssel-Nr., Status L/A/V/D], …]]
+const KEY_GROUPS = [["A1","GHS",[["A1.001","A"],["A1.002","A"],["A1.003","L"],["A1.004","L"],["A1.005","L"],["A1.008","L"],["A1.009","L"],["A1.010","L"],["A1.011","L"]]],["A3","MG (Hausverwaltung)",[["A3.001","L"],["A3.002","L"],["A3.003","L"],["A3.004","L"],["A3.005","L"],["A3.006","L"],["A3.007","L"],["A3.008","L"],["A3.009","L"],["A3.010","L"],["A3.011","L"],["A3.012","L"],["A3.013","L"],["A3.014","L"],["A3.015","L"],["A3.016","L"],["A3.017","L"],["A3.018","L"],["A3.019","L"],["A3.020","L"],["A3.021","L"],["A3.022","L"],["A3.023","L"],["A3.024","L"],["A3.025","L"],["A3.026","L"],["A3.027","L"],["A3.028","L"],["A3.029","L"],["A3.030","L"]]],["A4","Assistenten",[["A4.001","L"],["A4.002","L"],["A4.003","L"],["A4.004","L"],["A4.005","L"],["A4.007","L"],["A4.009","L"],["A4.010","L"],["A4.012","L"],["A4.013","L"],["A4.014","L"],["A4.015","L"],["A4.016","L"],["A4.017","L"],["A4.018","L"]]],["A5","MVV",[["A5.001","L"]]],["A6.2","",[["A6.2.001","L"],["A6.2.002","L"],["A6.2.003","L"],["A6.2.004","L"]]],["A6.3","",[["A6.3.001","L"]]],["A6.4","",[["A6.4.001","L"],["A6.4.002","L"],["A6.4.004","L"],["A6.4.005","L"],["A6.4.006","L"],["A6.4.007","L"],["A6.4.008","L"],["A6.4.009","L"],["A6.4.010","L"],["A6.4.011","L"],["A6.4.012","L"],["A6.4.013","L"],["A6.4.014","L"],["A6.4.015","L"],["A6.4.016","L"],["A6.4.017","L"],["A6.4.018","L"]]],["A7","Powerberatung & Low Code GmbH",[["A7.001","L"],["A7.002","L"],["A7.003","L"],["A7.004","L"],["A7.005","L"],["A7.006","L"],["A7.007","L"],["A7.008","L"],["A7.009","L"],["A7.010","L"],["A7.011","L"],["A7.012","L"],["A7.013","L"],["A7.014","L"]]],["A8.2","",[["A8.2.001","L"],["A8.2.002","L"],["A8.2.003","L"],["A8.2.004","L"],["A8.2.006","L"]]],["A8.3","Starkmacher e.V. - TUMO Center",[["A8.3.001","L"],["A8.3.002","L"],["A8.3.003","L"],["A8.3.004","L"],["A8.3.005","L"],["A8.3.006","L"],["A8.3.007","L"],["A8.3.008","L"],["A8.3.009","L"],["A8.3.010","L"],["A8.3.011","L"],["A8.3.012","L"],["A8.3.013","L"],["A8.3.014","L"],["A8.3.015","L"],["A8.3.016","L"],["A8.3.017","L"],["A8.3.018","L"],["A8.3.019","L"],["A8.3.020","L"],["A8.3.021","L"],["A8.3.022","L"],["A8.3.024","L"],["A8.3.025","L"],["A8.3.026","L"],["A8.3.027","L"]]],["A9.2","",[["A9.2.001","L"]]],["A9.3","CoWorking",[["A9.3.001","L"],["A9.3.002","L"],["A9.3.004","L"],["A9.3.005","L"],["A9.3.006","L"],["A9.3.007","L"],["A9.3.008","L"],["A9.3.009","L"],["A9.3.010","L"],["A9.3.012","L"],["A9.3.013","L"],["A9.3.014","L"],["A9.3.015","L"],["A9.3.016","L"],["A9.3.017","L"],["A9.3.019","L"],["A9.3.020","L"],["A9.3.021","L"],["A9.3.022","L"],["A9.3.023","L"],["A9.3.024","L"],["A9.3.026","L"],["A9.3.027","L"],["A9.3.028","L"],["A9.3.030","L"],["A9.3.031","L"],["A9.3.032","L"]]],["A10","LuminaByte",[["A10.001","L"],["A10.002","L"],["A10.003","L"],["A10.004","L"],["A10.005","L"],["A10.006","L"],["A10.007","L"],["A10.008","L"],["A10.009","L"],["A10.010","L"],["A10.011","L"]]],["A11.1","R (GF)",[["A11.1.01","L"],["A11.1.02","L"],["A11.1.03","L"],["A11.1.04","L"],["A11.1.05","L"],["A11.1.07","L"]]],["A11.2","Frenvi UG",[["A11.2.01","L"],["A11.2.02","L"],["A11.2.03","L"],["A11.2.06","L"],["A11.2.07","L"],["A11.2.08","L"],["A11.2.09","L"],["A11.2.10","L"],["A11.2.11","L"],["A11.2.12","L"],["A11.2.13","L"],["A11.2.14","L"],["A11.2.15","L"],["A11.2.16","L"],["A11.2.17","L"],["A11.2.18","L"],["A11.2.19","L"]]],["A12","THEM Consulting",[["A12.001","L"],["A12.002","L"],["A12.003","L"],["A12.004","L"],["A12.005","L"],["A12.006","L"],["A12.007","L"],["A12.008","L"],["A12.009","L"],["A12.010","L"],["A12.011","L"],["A12.012","L"],["A12.013","L"],["A12.014","L"],["A12.1.01","L"],["A12.1.02","L"]]],["A13","",[["A13.001","L"],["A13.004","L"],["A13.005","L"],["A13.006","L"],["A13.007","L"],["A13.008","L"],["A13.009","L"],["A13.010","L"]]],["A14.2","",[["A14.2.01","L"]]],["A14.3","Hochschule MA - MARS Gruppe",[["A14.3.01","L"],["A14.3.02","L"],["A14.3.03","L"]]],["A14.4","",[["A14.4.03","L"],["A14.4.04","L"],["A14.4.08","L"],["A14.4.09","L"],["A14.4.10","L"],["A14.4.11","L"],["A14.4.13","L"],["A14.4.15","L"],["A14.4.16","L"],["A14.4.17","L"],["A14.4.18","L"],["A14.4.19","L"],["A14.4.20","L"],["A14.4.21","L"]]],["A15.2","",[["A15.2.01","L"],["A15.2.02","L"],["A15.2.03","L"],["A15.2.04","L"]]],["A15.3","",[["A15.3.01","L"],["A15.3.02","L"],["A15.3.03","L"],["A15.3.04","L"],["A15.3.06","L"]]],["A16.1","",[["A16.1.01","L"]]],["A16.2","NFZ | TransporterGuru GmbH",[["A16.2.02","L"],["A16.2.03","L"],["A16.2.06","L"],["A16.2.07","L"],["A16.2.10","L"],["A16.2.11","L"],["A16.2.12","L"]]],["A17","Healthii",[["A17.001","L"],["A17.002","L"],["A17.004","L"],["A17.005","L"],["A17.006","L"],["A17.007","L"],["A17.008","L"],["A17.009","L"],["A17.010","L"],["A17.011","L"],["A17.012","L"],["A17.013","L"],["A17.014","L"],["A17.015","L"],["A17.016","L"]]],["A18","Seed-Raum C237 - IPPD",[["A18.002","L"],["A18.003","L"],["A18.004","L"]]],["A19","star/trac supply chain solutions",[["A19.001","L"],["A19.002","L"],["A19.003","L"],["A19.004","L"],["A19.005","L"],["A19.006","L"]]],["A20","Liftric",[["A20.001","L"],["A20.002","L"],["A20.003","L"],["A20.004","L"],["A20.005","L"],["A20.006","L"],["A20.007","L"],["A20.008","L"],["A20.009","L"],["A20.010","L"],["A20.011","L"],["A20.012","L"],["A20.013","L"],["A20.014","L"],["A20.015","L"],["A20.016","L"],["A20.017","L"],["A20.018","L"],["A20.019","L"],["A20.020","L"],["A20.021","L"]]],["A21","",[["A21.001","L"],["A21.002","L"],["A21.003","L"],["A21.004","L"],["A21.005","L"],["A21.006","L"],["A21.007","L"],["A21.009","L"],["A21.011","L"],["A21.012","L"],["A21.013","L"],["A21.014","L"],["A21.015","L"],["A21.016","L"],["A21.017","L"],["A21.018","L"],["A21.019","L"],["A21.020","L"],["A21.021","L"],["A21.022","L"],["A21.024","L"],["A21.025","L"],["A21.026","L"],["A21.027","L"],["A21.028","L"],["A21.029","L"],["A21.030","L"],["A21.031","L"],["A21.032","L"]]],["A22","EDAIMA UG",[["A22.001","L"],["A22.002","L"],["A22.003","L"],["A22.004","L"]]],["A23","INF e.G. | rightflow",[["A23.001","L"],["A23.004","L"],["A23.005","L"],["A23.006","L"],["A23.008","L"],["A23.009","L"]]],["A24","Aliru",[["A24.001","L"],["A24.002","L"],["A24.003","L"],["A24.004","L"],["A24.005","L"],["A24.006","L"],["A24.007","L"],["A24.008","L"],["A24.009","L"],["A24.010","L"],["A24.011","L"],["A24.013","L"],["A24.014","L"],["A24.015","L"],["A24.016","L"],["A24.017","L"],["A24.018","L"],["A24.019","L"],["A24.020","L"],["A24.021","L"],["A24.022","L"],["A24.023","L"],["A24.024","L"],["A24.025","L"],["A24.026","L"],["A24.027","L"],["A24.028","L"],["A24.029","L"],["A24.030","L"],["A24.031","L"],["A24.032","L"],["A24.033","L"],["A24.034","L"],["A24.035","L"],["A24.038","L"],["A24.039","L"],["A24.040","L"],["A24.041","L"],["A24.042","L"],["A24.043","L"],["A24.044","L"],["A24.045","L"],["A24.046","L"],["A24.047","L"],["A24.048","L"],["A24.049","L"],["A24.050","L"],["A24.051","L"],["A24.052","L"],["A24.053","L"],["A24.054","L"],["A24.055","L"],["A24.056","L"],["A24.057","L"],["A24.058","L"]]],["A25","VDI/VDE",[["A25.001","L"],["A25.002","L"],["A25.003","L"],["A25.004","L"],["A25.005","L"]]],["A26","Seed-Raum C239",[["A26.001","L"],["A26.002","L"]]],["A27","",[["A27.001","L"],["A27.002","L"]]],["Z1","Z1",[["Z1.1.1","L"],["Z1.1.3","L"],["Z1.1.4","L"],["Z1.1.5","L"],["Z1.1.6","L"],["Z1.1.7","L"],["Z1.1.8","L"],["Z1.1.9","L"]]],["A28","viridio",[["A28.001","L"],["A28.002","L"],["A28.003","L"],["A28.004","L"],["A28.005","L"]]],["A29","Agile Growth",[["A29.001","L"],["A29.002","L"],["A29.003","L"],["A29.004","L"],["A29.005","L"],["A29.006","L"],["A29.007","L"],["A29.008","L"]]],["A30","anapur AG",[["A30.001","L"],["A30.002","L"],["A30.003","L"],["A30.004","L"],["A30.005","L"],["A30.006","L"],["A30.007","L"],["A30.008","L"],["A30.009","L"],["A30.010","L"],["A30.011","L"]]],["A31","LIBREJA",[["A31.002","L"],["A31.006","L"],["A31.007","L"]]],["A32","return true",[["A32.001","L"],["A32.002","L"]]],["A33","ME2C",[["A33.001","L"],["A33.002","L"],["A33.003","L"],["A33.004","L"],["A33.005","L"],["A33.006","L"],["A33.007","L"]]],["A34","7Assets",[["A34. 001","L"],["A34. 003","L"],["A34. 004","L"],["A34. 005","L"],["A34. 006","L"],["A34. 007","L"],["A34. 008","L"],["A34. 009","L"],["A34. 010","L"]]],["A35","Bayescase",[["A35. 003","L"],["A35.004","L"],["A35. 005","L"]]],["A36","",[["A36. 001","L"],["A36. 002","L"],["A36. 003","L"],["A36. 004","L"],["A36. 005","L"],["A36. 006","L"],["A36.008","L"],["A36.009","L"],["A36.010","L"],["A36.011","L"]]],["A24/1","",[["A24/1.01","L"],["A24/1.02","L"],["A24/1.03","L"]]],["A37","Solve42",[["A37. 001","L"],["A37.006","L"],["A37.007","L"],["A37.008","L"],["A37.009","L"]]],["A38","Replique",[["A38. 001","L"],["A38. 002","L"],["A38. 003","L"],["A38.005","L"],["A38.006","L"],["A38.007","L"],["A38.008","L"],["A38.009","L"],["A38.010","L"],["A38.011","L"],["A38.012","L"],["A38.014","L"],["A38.015","L"],["A38.016","L"],["A38.017","L"],["A38.018","L"],["A38.019","L"],["A38.020","L"],["A38.021","L"],["A38.022","L"],["A38.023","L"],["A38.024","L"]]],["A39","Elevating Patterns GmbH",[["A39. 002","L"],["A39. 003","L"],["A39. 004","L"],["A39. 005","L"],["A39. 006","L"],["A39. 007","L"]]],["A40","Botstart UG",[["A40. 001","L"],["A40. 003","L"],["A40. 005","L"],["A40. 007","L"],["A40.008","L"],["A40.009","L"]]],["A41","Syntheria GmbH",[["A41. 001","L"],["A41. 002","L"],["A41. 003","L"]]],["A42","Resourcly",[["A42.001","L"],["A42.002","L"],["A42.003","L"],["A42.004","L"],["A42.006","L"],["A42.007","L"],["A42.008","L"],["A42.009","L"],["A42.010","L"],["A42.011","L"],["A42.012","L"]]],["A43","Famic Technologies GmbH",[["A43.001","L"],["A43.002","L"],["A43.004","L"],["A43.005","L"],["A43.006","L"],["A43.007","L"],["A43.008","L"],["A43.009","L"],["A43.010","L"],["A43.011","L"]]],["A44.1","",[["A44.1.02","L"]]],["A44.2","Tronity",[["A44.2.02","L"],["A44.2.04","L"],["A44.2.05","L"],["A44.2.06","L"],["A44.2.07","L"],["A44.2.09","L"],["A44.2.10","L"],["A44.2.11","L"],["A44.2.12","L"],["A44.2.13","L"],["A44.2.14","L"]]],["A45","Arki Globe",[["A45.01","L"],["A45.02","L"],["A45.03","L"],["A45.04","L"],["A45.05","L"]]],["A46","Eva Boller Engineering & Consult",[["A46.01","L"],["A46.02","L"],["A46.03","L"],["A46.04","L"],["A46.05","L"],["A46.07","L"],["A46.08","L"]]],["A47","",[["A47.01","L"],["A47.03","L"],["A47.05","L"],["A47.07","L"],["A47.08","L"],["A47.09","L"],["A47.10","L"],["A47.11","L"],["A47.12","L"],["A47.13","L"],["A47.14","L"],["A47.15","L"]]],["A48","osapiens",[["A48.02","L"],["A48.03","L"],["A48.04","L"],["A48.05","L"],["A48.06","L"],["A48.07","L"],["A48.10","L"],["A48.11","L"],["A48.12","L"],["A48.13","L"],["A48.14","L"],["A48.15","L"],["A48.16","L"],["A48.17","L"],["A48.18","L"],["A48.19","L"],["A48.20","L"],["A48.21","L"],["A48.23","L"],["A48.24","L"],["A48.25","L"],["A48.26","L"],["A48.27","L"],["A48.28","L"],["A48.29","L"],["A48.30","L"],["A48.31","L"],["A48.32","L"],["A48.33","L"],["A48.34","L"],["A48.35","L"],["A48.36","L"],["A48.37","L"],["A48.38","L"],["A48.39","L"],["A48.40","L"],["A48.41","L"],["A48.42","L"],["A48.43","L"],["A48.44","L"],["A48.45","L"],["A48.46","L"],["A48.48","L"],["A48.49","L"],["A48.51","L"],["A48.54","L"],["A48.55","L"],["A48.56","L"],["A48.57","L"],["A48.58","L"],["A48.59","L"],["A48.60","L"],["A48.61","L"],["A48.62","L"],["A48.63","L"],["A48.64","L"],["A48.65","L"]]],["A49","Icodos",[["A49.02","L"],["A49.03","L"],["A49.04","L"],["A49.05","L"],["A49.07","L"],["A49.08","L"],["A49.09","L"],["A49.10","L"],["A49.11","L"],["A49.12","L"],["A49.13","L"],["A49.14","L"],["A49.15","L"],["A49.16","L"],["A49.17","L"],["A49.18","L"],["A49.19","L"],["A49.20","L"]]],["A42.1","Untergruppe zu A42.X",[["A42.1.01","L"],["A42.1.02","L"],["A42.1.03","L"]]],["A42.2","Untergruppe zu A42.X",[["A42.2.01","L"],["A42.2.02","L"],["A42.2.03","L"],["A42.2.04","L"]]],["A44.3","",[["A44.3.01","L"],["A44.3.02","L"],["A44.3.03","L"],["A44.3.04","L"]]],["A9.4","Visual Abstract",[["A9.4.01","L"],["A9.4.02","L"],["A9.4.03","L"],["A9.4.04","L"],["A9.4.05","L"],["A9.4.06","L"],["A9.4.07","L"],["A9.4.08","L"],["A9.4.11","L"],["A9.4.13","L"],["A9.4.14","L"],["A9.4.18","L"],["A9.4.19","L"],["A9.4.20","L"],["A9.4.21","L"],["A9.4.22","L"]]],["A50","Keyspot GmbH",[["A50.04","L"],["A50.05","L"]]],["A51","Skiy31",[["A51.01","L"],["A51.02","L"],["A51.03","L"],["A51.04","L"]]],["A52","Seed-Raum, C238, New Life Digital",[["A52.02","L"],["A52.03","L"],["A52.05","L"]]],["A53","zbV (1) - Smart Demonstrator",[["A53.001","L"],["A53.002","L"],["A53.003","L"],["A53.004","L"],["A53.005","L"],["A53.006","L"]]],["A54","HS MA",[["A54.001","L"],["A54.003","L"],["A54.004","L"],["A54.005","L"],["A54.006","L"],["A54.007","L"],["A54.008","L"],["A54.009","L"],["A54.010","L"],["A54.011","L"],["A54.012","L"],["A54.013","L"]]],["A56","Sterntaler KiTap",[["A56.002","L"],["A56.004","L"],["A56.006","L"],["A56.008","L"],["A56.009","L"]]],["A57","AI Supervision - GF",[["A57.001","L"],["A57.002","L"],["A57.003","L"]]],["A58","AI Supervision - Mitarb.",[["A58.001","L"],["A58.002","L"],["A58.003","L"],["A58.004","L"],["A58.005","L"],["A58.006","L"],["A58.007","L"],["A58.008","L"]]],["A59","Kubidat GmbH",[["A59.001","L"],["A59.002","L"],["A59.003","L"],["A59.004","L"],["A59.005","L"],["A59.006","L"]]],["A60","deine.energy GmbH",[["A60.001","L"],["A60.002","L"],["A60.003","L"],["A60.004","L"]]],["A61","GF",[["A61.001","L"],["A61.002","L"]]],["A62","yourmaid facility - Mitarbeiter",[["A62.007","L"],["A62.008","L"]]],["A63","Mannheim Forum e. V.",[["A63.001","L"],["A63.002","L"]]],["A64","Q-Summit & Thinc e. V.",[["A64.001","L"],["A64.002","L"],["A64.004","L"],["A64.005","L"]]],["A65","Reportix",[["A65.001","L"],["A65.002","L"],["A65.003","L"],["A65.004","L"],["A65.005","L"],["A65.006","L"]]],["A66","P&H Cloud Solutions UG",[["A66.001","L"],["A66.002","L"],["A66.003","L"],["A66.004","L"]]],["A67","Teraform Europe GmbH",[["A67.001","L"],["A67.002","L"],["A67.003","L"]]],["A68","UhuPay",[["A68.001","L"],["A68.003","L"],["A68.004","L"],["A68.005","L"],["A68.006","L"],["A68.007","L"],["A68.008","L"],["A68.009","L"],["A68.010","L"],["A68.011","L"],["A68.012","L"],["A68.013","L"],["A68.014","L"],["A68.015","L"]]],["A69","The Hackathon Company",[["A69.001","L"],["A69.002","L"],["A69.003","L"],["A69.004","L"]]],["A70","The Hackathon Company",[["A70.001","L"],["A70.002","L"],["A70.003","L"],["A70.004","L"],["A70.005","L"],["A70.006","L"],["A70.007","L"],["A70.008","L"],["A70.009","L"],["A70.010","L"],["A70.011","L"],["A70.012","L"],["A70.013","L"],["A70.014","L"],["A70.015","L"]]],["A71","Elaspix GF",[["A71.001","L"],["A71.002","L"],["A71.003","L"]]],["A72","Elaspix Mitarbeiter",[["A72.001","L"],["A72.002","L"],["A72.003","L"],["A72.004","L"]]],["A73","AIR - GF",[["A73.001","L"],["A73.003","L"]]],["A74","AIR - Mitarb.",[["A74.002","L"],["A74.003","L"],["A74.004","L"],["A74.005","L"],["A74.006","L"],["A74.007","L"],["A74.008","L"],["A74.009","L"],["A74.010","L"],["A74.011","L"],["A74.012","L"],["A74.013","L"],["A74.014","L"],["A74.015","L"],["A74.016","L"],["A74.017","L"],["A74.018","L"]]],["A75","KLQC IT GF",[["A75.001","L"],["A75.002","L"]]],["A76","KLQC IT",[["A76.001","L"],["A76.002","L"],["A76.003","L"],["A76.004","L"],["A76.005","L"],["A76.006","L"],["A76.007","L"],["A76.008","L"]]],["A77","Canope UG (GF)",[["A77.001","L"],["A77.002","L"]]],["A78","Mitarb.",[["A78.001","L"],["A78.002","L"],["A78.003","L"],["A78.004","L"]]],["A79","EA-XPERTS",[["A79.001","L"],["A79.002","L"]]],["A80","Addtwo",[["A80.001","L"],["A80.002","L"],["A80.003","L"],["A80.004","L"]]],["A81","Future Next",[["A81.001","L"],["A81.002","L"],["A81.003","L"],["A81.004","L"],["A81.005","L"],["A81.006","L"],["A81.007","L"],["A81.008","L"],["A81.009","L"],["A81.010","L"],["A81.011","L"],["A81.012","L"],["A81.013","L"],["A81.014","L"],["A81.015","L"]]],["A82","Bopuls",[["A82.001","L"],["A82.002","L"]]],["A83","kjur",[["A83.001","L"],["A83.002","L"],["A83.003","L"],["A83.004","L"]]],["A84","Rapinotech",[["A84.001","L"],["A84.003","L"]]],["A85","Vulcan Energie - GF",[["A85.002","L"],["A85.003","L"]]],["A86","Vulcan Energie - Mitarb",[["A86.001","L"],["A86.002","L"],["A86.003","L"],["A86.004","L"],["A86.005","L"],["A86.006","L"]]],["A87","GF",[["A87.001","L"],["A87.002","L"]]],["A88","20squares",[["A88.001","L"],["A88.002","L"]]],["A89","Istari.ai - GF",[["A89.001","L"],["A89.002","L"],["A89.003","L"],["A89.004","L"]]],["A90","Istari.ai - Mitarbeiter",[["A90.001","L"],["A90.002","L"],["A90.003","L"],["A90.004","L"],["A90.005","L"],["A90.006","L"],["A90.007","L"],["A90.008","L"],["A90.009","L"],["A90.010","L"]]],["A91","flexC",[["A91.001","L"],["A91.002","L"]]],["A92","HKTW",[["A92.001","L"],["A92.002","L"]]],["A93","CS-Consulting GmbH",[["A93.001","L"],["A93.002","L"],["A93.003","L"]]],["A94","TEP GmbH",[["A94.001","L"],["A94.002","L"]]],["A95","Attek Services GmbH",[["A95.001","L"],["A95.002","L"],["A95.003","L"],["A95.004","L"]]],["A96","ArrowHacks",[["A96.001","L"],["A96.002","L"],["A96.003","L"],["A96.004","L"],["A96.005","L"],["A96.006","L"],["A96.007","L"],["A96.008","L"]]],["A97","Brandeis Consulting",[["A97.001","L"],["A97.002","L"],["A97.003","L"],["A97.004","L"]]],["A98","",[["A98.001","L"],["A98.002","L"],["A98.003","L"]]],["A99","Naeo Technologies GmbH",[["A99.001","L"],["A99.002","L"],["A99.003","L"],["A99.004","L"]]],["A100","TAXialist",[["A100.001","L"],["A100.002","L"]]],["A101","AGATA",[["A101.001","L"],["A101.002","L"],["A101.003","L"],["A101.004","L"],["A101.005","L"],["A101.006","L"],["A101.007","L"],["A101.008","L"],["A101.009","L"],["A102.01","L"],["A102.02","L"],["A102.03","L"],["A102.04","L"],["A102.05","L"],["A102.06","L"],["A102.07","L"],["A102.08","L"],["A102.09","L"],["A103.01","L"],["A103.02","L"],["A103.03","L"],["A104.01","L"],["A104.02","L"],["A104.03","L"],["A104.04","L"],["A104.05","L"],["A104.06","L"],["A105.01","L"],["A105.02","L"],["A106.01","L"],["A106.02","L"],["A107.01","L"],["A107.02","L"],["A107.03","L"],["A108.01","L"],["A108.02","L"]]]];
+// Mechanische Schlüssel: [Gruppe, Bezeichnung, Stückzahl]
+const MECH_GROUPS = [["M1","Vortragssaal",2],["M1.3","Vortragssaal",1],["M2","A1",5],["M3","A2",5],["M4","A3",5],["M5","Müllabfuhr",1],["M6","Lager B -139",2],["M7","Moser Abstr.",4],["M7.6","Moser Abstr.",1],["M9","ELT- / TK-Räume",1],["M9.2","ELT- / TK-Räume",1],["M9.3","ELT- / TK-Räume",1],["M9.4","ELT- / TK-Räume",1],["M9.5","ELT- / TK-Räume",1],["M9.6","ELT- / TK-Räume",1],["M9.7","ELT- / TK-Räume",1],["M10","TG-Lager 2 - 7Assets",2],["M11","TG-Lager 1 - osapiens",2],["M12","TG-Lager 10",2],["M13","TG-Lager 3",2],["M14","TG-Lager 3 - Agile Growth",2],["M15","TG-Lager B-135 - Zwei",2],["M16","TG-Lager 6 - Frenvi",2],["M17","TG-Lager 7 - Famic",2],["M18","TG-Lager 8 - IDfant",2],["M19","ES61",6],["M19.7","ES61",1],["M19.8","ES61",1],["MA55.1","",1],["MA55.2","",1],["MA55.3","",1],["MA55.4","",1],["MA55.5","",1],["MA55.6","",1],["MA55.7","",1],["MA55.8","",1],["MA55.9","",1],["MA55.10","",1],["M21.1","anapur",1],["M21.2","anapur",1],["M22.1","anapur",1],["M22.2","anapur",1],["M23.1","AGÁTA",1],["M23.2","AGÁTA",1],["M23.3","AGÁTA",1],["M23.4","AGÁTA",1],["M24.1","yourmaid Lager C-144",1],["M24.2","yourmaid Lager C-144",1],["M25.1","mg Lager C-145",1],["M25.2","mg Lager C-145",1]];
+
+const ST_TXT  = { I:'Installiert', L:'Im Lager', V:'Verloren', D:'Defekt' };
+const KST_TXT = { L:'Im Lager', A:'Ausgegeben', V:'Verloren', D:'Defekt' };
+const nat = (a, b) => String(a).localeCompare(String(b), 'de', { numeric: true });
+const GLABEL = {}; KEY_GROUPS.forEach(g => GLABEL[g[0]] = g[1]); MECH_GROUPS.forEach(g => GLABEL[g[0]] = g[1]);
+const CYL_BY = {}; CYL_DATA.forEach(c => { CYL_BY[rkey(c[0])] = c; });
+const cylGroups = c => c[5] ? c[5].split(',') : [];
+const cylRooms  = c => c[4] ? c[4].toUpperCase().split(',') : [];
+const gTitle = code => GLABEL[code] ? `${code} · ${GLABEL[code]}` : code;
+const ROOM_RE = /\b([ABC])[ -]{0,2}(\d{3})([ab])?\b/;
+
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast no-print'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.style.display = 'none'; }, 5200);
+}
+function roomCyls(key) {
+  const all = CYL_DATA.filter(c => cylRooms(c).includes(key));
+  const inst = all.filter(c => c[3] === 'I');
+  return inst.length ? inst : all.filter(c => c[3] === 'L');
+}
+function cylRaum(c) {
+  let l = c[1] || '';
+  const m = ROOM_RE.exec(l);
+  if (m) l = l.slice(0, m.index + m[0].length);       // Mieter-/Firmenname hinter dem Raumcode weglassen
+  return l || (cylGroups(c).length ? 'Schlüsselgruppe ' + cylGroups(c).join(', ') : '');
+}
+function mkCylRow(c, extra) {
+  return Object.assign({ id: uid(), raum: '', nr: c[0], typ: '', anzahl: '', zustand: 'ok', anm: '', cyl: c[0] }, extra || {});
+}
+function addCylRows(list, extra) {
+  const have = new Set(zylinderRows.map(r => rkey(r.nr)));
+  let n = 0;
+  list.forEach(c => { const k = rkey(c[0]); if (have.has(k)) return; have.add(k); zylinderRows.push(mkCylRow(c, extra)); n++; });
+  return n;
+}
+// Anzahl Schlüssel je Zylinder = Summe der passenden Schlüsselzeilen (solange nicht von Hand geändert)
+function updateCylCounts() {
+  zylinderRows.forEach(r => {
+    if (r.anzManual) return;
+    const c = CYL_BY[rkey(r.nr)]; if (!c) return;
+    const gs = cylGroups(c); if (!gs.length) return;
+    let sum = 0;
+    keyRows.forEach(k => { if (k.grp && gs.includes(k.grp)) sum += Number(k.anz) || 1; });
+    if (sum > 0) r.anzahl = String(sum);
+  });
+  renderZylinder();
+}
+
+/* ── Zylinder wählen ── */
+function openCylPicker(mode) {
+  const umzMode = mode === 'umz', rowMode = typeof mode === 'string' && mode.startsWith('row:');
+  const kg = new Set((umzMode || rowMode ? umzKeys : keyRows).map(r => r.grp).filter(Boolean));
+  const have = new Set(rowMode ? [] : (umzMode ? umzZyl.map(r => rkey(r.nrAlt)) : zylinderRows.map(r => rkey(r.nr))));
+  const sorted = CYL_DATA.slice().sort((a, b) => nat(a[0], b[0]));
+  const preG = {};
+  sorted.forEach(c => { const p = c[0].split('.')[0]; (preG[p] = preG[p] || new Set()); cylGroups(c).forEach(g => preG[p].add(g)); });
+  let anyFit = false;
+  const items = sorted.map((c, i) => {
+    const gs = cylGroups(c), p = c[0].split('.')[0];
+    const fit = gs.some(g => kg.has(g)); if (fit) anyFit = true;
+    const cats = []; if (c[3] === 'I') cats.push('I'); if (c[3] === 'L') cats.push('L'); if (fit) cats.push('fit');
+    const codes = [...preG[p]];
+    return { i, title: c[0], sub: `${c[1] || 'ohne Bezeichnung'} · ${ST_TXT[c[3]]}${gs.length ? ' · Schlüssel ' + gs.join(', ') : ''}`,
+      group: `Zylinder ${p}.…` + (codes.length ? ' → Schlüssel ' + codes.map(gTitle).join(' / ') : ''),
+      cats, search: `${c[0]} ${c[1]} ${c[4]} ${c[2]} ${gs.join(' ')} ${gs.map(g => GLABEL[g] || '').join(' ')}`.toLowerCase(),
+      done: have.has(rkey(c[0])), data: c };
+  });
+  const chips = [];
+  if (anyFit) chips.push({ id:'fit', label:'Passend zu Schlüsseln' });
+  chips.push({ id:'I', label:'Installiert' }, { id:'L', label:'Im Lager' }, { id:'all', label:'Alle' });
+  openPicker({ title: rowMode ? 'Neuen Zylinder auswählen' : 'Zylinder auswählen', items, chips, chip: anyFit ? 'fit' : 'I',
+    onConfirm: rowMode ? (ch => setUmzNeu(mode.slice(4), ch[0].data)) : (umzMode ? addUmzCylFromPicker : addCylFromPicker) });
+}
+function addCylFromPicker(chosen) {
+  addCylRows(chosen.map(it => it.data));
+  updateCylCounts(); updateProgress();
+  if (mods.key) {
+    const gs = new Set(); chosen.forEach(it => cylGroups(it.data).forEach(g => gs.add(g)));
+    const open = [...gs].filter(g => !keyRows.some(k => k.grp === g));
+    if (open.length) { toast('Passende Schlüssel: ' + open.map(gTitle).join(', ')); setTimeout(openKeyPicker, 80); }
+    else if (!gs.size) toast('Für diese Zylinder ist in der Schließanlage keine Schlüsselgruppe hinterlegt – Schlüssel bitte über „Alle“ wählen.');
+  }
+}
+
+/* ── Schlüssel wählen ── */
+function keyFitGroups(umzMode) {
+  const s = new Set();
+  if (umzMode) {
+    umzZyl.forEach(r => [r.nrAlt, r.nrNeu].forEach(n => { const c = CYL_BY[rkey(n)]; if (c) cylGroups(c).forEach(g => s.add(g)); }));
+    return s;
+  }
+  zylinderRows.forEach(r => { const c = CYL_BY[rkey(r.nr)]; if (c) cylGroups(c).forEach(g => s.add(g)); });
+  return s;
+}
+function openKeyPicker(mode) {
+  const umzMode = mode === 'umz';
+  const fit = keyFitGroups(umzMode);
+  const KR = umzMode ? umzKeys : keyRows;
+  const haveE = new Set(KR.filter(r => r.grp && r.grp[0] !== 'M').map(r => rkey(r.nr)));
+  const haveM = new Set(KR.filter(r => r.grp && r.grp[0] === 'M').map(r => r.grp));
+  const items = []; const push = it => { it.i = items.length; items.push(it); };
+  KEY_GROUPS.slice().sort((a, b) => nat(a[0], b[0])).forEach(g => {
+    const isFit = fit.has(g[0]);
+    g[2].slice().sort((a, b) => nat(a[0], b[0])).forEach(k => {
+      push({ title: k[0], sub: (k[1] === 'V' || k[1] === 'D' ? '⚠ ' : '') + KST_TXT[k[1]], group: gTitle(g[0]),
+        cats: isFit ? ['fit'] : [], search: `${k[0]} ${g[0]} ${g[1]}`.toLowerCase(),
+        done: haveE.has(rkey(k[0])), data: { nr: k[0], code: g[0], label: g[1], st: k[1] } });
+    });
+  });
+  MECH_GROUPS.slice().sort((a, b) => nat(a[0], b[0])).forEach(g => {
+    push({ title: 'Mechanisch Nr. ' + g[0].slice(1), sub: `${g[1] ? g[1] + ' · ' : ''}${g[2]} Stück vorhanden`, group: 'Mechanische Schlüssel',
+      cats: ['mech'].concat(fit.has(g[0]) ? ['fit'] : []), search: `mechanisch ${g[0].slice(1)} ${g[1]}`.toLowerCase(),
+      done: haveM.has(g[0]), data: { mech: true, code: g[0], nr: g[0].slice(1), label: g[1], n: g[2] } });
+  });
+  const chips = [];
+  if (fit.size) chips.push({ id:'fit', label:'Passend zu Zylindern' });
+  chips.push({ id:'all', label:'Alle' }, { id:'mech', label:'Mechanisch' });
+  openPicker({ title: 'Schlüssel auswählen', items, chips, chip: fit.size ? 'fit' : 'all', quick: true, umz: umzMode, onConfirm: umzMode ? addUmzKeys : addKeysFromPicker });
+}
+function pkVisible() {
+  const words = pk.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return pk.items.filter(it => (pk.chip === 'all' || it.cats.includes(pk.chip)) && words.every(w => it.search.includes(w)));
+}
+function pkQuickGo() {
+  if (!pk) return;
+  const n = Math.max(1, parseInt(document.getElementById('pkQuickN').value, 10) || 1);
+  const typ = document.getElementById('protokolltyp').value;
+  const vis = pkVisible().filter(it => !it.data.mech);
+  const groups = new Set(vis.map(it => it.data.code));
+  if (groups.size > 12) { toast('Zu viele Schlüsselgruppen – bitte zuerst „Passend zu Zylindern“ oder die Suche nutzen.'); return; }
+  pk.sel = new Set(); const per = {};
+  vis.forEach(it => {
+    const d = it.data; if (it.done || d.st === 'V' || d.st === 'D') return;
+    if (typ === 'Übergabe-Protokoll' && d.st === 'A' && !pk.umz) return;
+    per[d.code] = per[d.code] || 0;
+    if (per[d.code] < n) { pk.sel.add(it.i); per[d.code]++; }
+  });
+  renderPicker(true);
+}
+function addKeysFromPicker(chosen) {
+  const typ = document.getElementById('protokolltyp').value, d = today(), gs = new Set();
+  chosen.forEach(it => {
+    const x = it.data; gs.add(x.code);
+    const zweck = x.mech ? '' : 'Büroschlüssel';
+    keyRows.push({ id: uid(), nr: x.mech ? 'Mech. ' + x.nr : x.nr, zweck, ma: '',
+      ausgabe: typ === 'Übergabe-Protokoll' ? d : '', rueckgabe: typ === 'Rückgabe-Protokoll' ? d : '',
+      status: typ === 'Rückgabe-Protokoll' ? 'zurück' : '', anz: '1', grp: x.code });
+  });
+  // passende Zylinder ergänzen
+  const have = new Set(zylinderRows.map(r => rkey(r.nr)));
+  const fresh = CYL_DATA.filter(c => c[3] === 'I' && cylGroups(c).some(g => gs.has(g)) && !have.has(rkey(c[0]))).sort((a, b) => nat(a[0], b[0]));
+  if (fresh.length && fresh.length <= 8) { addCylRows(fresh); toast(`${fresh.length} passende Zylinder ergänzt.`); }
+  else if (fresh.length) toast(`${fresh.length} passende Zylinder gefunden – bitte gezielt über „Zylinder aus Liste wählen“ auswählen.`);
+  renderKeys(); updateCylCounts(); updateProgress();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UMZUG IM HAUS
+═══════════════════════════════════════════════════════════ */
+const umz = { von:'', nach:'', datum:'' };
+let umzZyl  = [];  // {id, von, nrAlt, nach, nrNeu, mode:'neu'|'mit', anm}
+let umzKeys = [];  // {id, nr, zweck, anz, aktion:'bleibt'|'zurück'|'neu'|'verlust', grp, anm}
+const UMZ_AKT = ['bleibt', 'zurück', 'neu', 'verlust'];
+const UMZ_AKT_TXT = { bleibt:'✓ bleibt', 'zurück':'↩ zurück', neu:'＋ neu', verlust:'✕ Verlust' };
+const UMZ_AKT_CLS = { bleibt:'is-ok', 'zurück':'is-ok', neu:'umz-new', verlust:'is-lose' };
+function umzCodes(v) { return String(v || '').split(/[,;+\/&]|\bund\b/i).map(rkey).filter(isCode); }
+function openUmzRoomPicker(which) {
+  const items = ROOM_DATA.map(([code]) => ({ code, meta: roomMeta(code) }))
+    .sort((x, y) => x.meta.b.localeCompare(y.meta.b) || x.meta.ord - y.meta.ord || x.code.localeCompare(y.code, 'de', { numeric:true }))
+    .map((r, i) => ({ i, title: r.code, sub: roomCyls(rkey(r.code)).length ? roomCyls(rkey(r.code)).length + ' Zylinder bekannt' : '',
+      group: `Gebäude ${r.meta.b} · ${r.meta.floor}`, cats: [r.meta.b], search: (r.code + ' gebäude ' + r.meta.b).toLowerCase(), done: false }));
+  openPicker({ title: which === 'von' ? 'Auszug aus Raum …' : 'Einzug in Raum …', items,
+    chips: [{id:'all',label:'Alle'},{id:'A',label:'Gebäude A'},{id:'B',label:'Gebäude B'},{id:'C',label:'Gebäude C'}],
+    onConfirm: ch => { umz[which] = ch.map(it => it.title).join(', '); renderUmz(); syncUmz(); } });
+}
+function syncUmz() {
+  const vc = umzCodes(umz.von), nc = umzCodes(umz.nach);
+  const haveAlt = new Set(umzZyl.map(r => rkey(r.nrAlt)).filter(Boolean));
+  const haveNeu = new Set(umzZyl.map(r => rkey(r.nrNeu)).filter(Boolean));
+  let added = 0;
+  vc.forEach(code => roomCyls(code).forEach(c => {
+    if (haveAlt.has(rkey(c[0]))) return; haveAlt.add(rkey(c[0]));
+    umzZyl.push({ id: uid(), von: code, nrAlt: c[0], nach: nc[0] || '', nrNeu: '', mode: 'neu', anm: '' }); added++;
+  }));
+  const targets = [];
+  nc.forEach(code => roomCyls(code).forEach(c => { if (!haveNeu.has(rkey(c[0]))) targets.push({ c, code }); }));
+  umzZyl.forEach(r => {
+    if (r.mode === 'neu' && !r.nrNeu && targets.length) { const t = targets.shift(); r.nrNeu = t.c[0]; r.nach = t.code; }
+    if (!r.nach && nc[0]) r.nach = nc[0];
+  });
+  targets.forEach(t => { umzZyl.push({ id: uid(), von: '', nrAlt: '', nach: t.code, nrNeu: t.c[0], mode: 'neu', anm: '' }); added++; });
+  renderUmz(); updateProgress();
+  if (added) toast(`${added} Zylinder aus der Schließanlage eingetragen – bitte prüfen.`);
+}
+function addUmzZyl() { umzZyl.push({ id: uid(), von: umzCodes(umz.von)[0] || '', nrAlt: '', nach: umzCodes(umz.nach)[0] || '', nrNeu: '', mode: 'neu', anm: '' }); renderUmz(); updateProgress(); }
+function removeUmzZyl(id) { umzZyl = umzZyl.filter(r => r.id !== id); renderUmz(); updateProgress(); }
+function addUmzCylFromPicker(chosen) {
+  const nc = umzCodes(umz.nach);
+  chosen.forEach(it => {
+    const c = it.data, vr = cylRooms(c)[0] || umzCodes(umz.von)[0] || '';
+    umzZyl.push({ id: uid(), von: vr, nrAlt: c[0], nach: nc[0] || '', nrNeu: '', mode: 'neu', anm: '' });
+  });
+  syncUmz();
+  const gs = new Set(); chosen.forEach(it => cylGroups(it.data).forEach(g => gs.add(g)));
+  if (gs.size) { toast('Passende Schlüssel: ' + [...gs].map(gTitle).join(', ')); setTimeout(() => openKeyPicker('umz'), 80); }
+}
+function setUmzNeu(id, c) {
+  const r = umzZyl.find(x => String(x.id) === String(id)); if (!r) return;
+  r.nrNeu = c[0]; r.mode = 'neu'; r.nach = cylRooms(c)[0] || r.nach;
+  renderUmz(); updateProgress();
+}
+function toggleUmzMode(i) {
+  const r = umzZyl[i];
+  if (r.mode === 'neu') { r._neu = r.nrNeu; r.mode = 'mit'; r.nrNeu = r.nrAlt; }
+  else { r.mode = 'neu'; r.nrNeu = r._neu || ''; }
+  renderUmz(); updateProgress();
+}
+function renderUmz() {
+  const vi = document.getElementById('umzVon'), ni = document.getElementById('umzNach'), di = document.getElementById('umzDatum');
+  if (vi) vi.value = umz.von; if (ni) ni.value = umz.nach; if (di) di.value = umz.datum || '';
+  const zb = document.getElementById('umzZylBody'), kb = document.getElementById('umzKeyBody');
+  if (!zb || !kb) return;
+  zb.innerHTML = umzZyl.length ? umzZyl.map((d, i) => `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="text" value="${esc(d.von)}" placeholder="C321" style="width:70px" onchange="umzZyl[${i}].von=this.value" /></td>
+      <td><input type="text" value="${esc(d.nrAlt)}" placeholder="Zyl.-Nr." style="font-family:monospace;width:78px" onchange="umzZyl[${i}].nrAlt=this.value;if(umzZyl[${i}].mode==='mit'){umzZyl[${i}].nrNeu=this.value;renderUmz();}" /></td>
+      <td class="umz-arrow">→</td>
+      <td><input type="text" value="${esc(d.nach)}" placeholder="A211" style="width:70px" onchange="umzZyl[${i}].nach=this.value" /></td>
+      <td style="white-space:nowrap;"><input type="text" value="${esc(d.nrNeu)}" placeholder="Zyl.-Nr." style="font-family:monospace;width:78px" ${d.mode === 'mit' ? 'readonly' : ''} onchange="umzZyl[${i}].nrNeu=this.value;updateProgress()" />
+        ${d.mode === 'neu' ? `<button type="button" class="del-row no-print" style="color:var(--black)" title="aus Liste wählen" onclick="openCylPicker('row:${d.id}')">🔍</button>` : ''}</td>
+      <td style="white-space:nowrap;"><button class="bef-btn umz-act ${d.mode === 'mit' ? 'is-ok' : 'umz-new'}" onclick="toggleUmzMode(${i})" title="Antippen zum Wechseln">${d.mode === 'mit' ? '✓ zieht mit' : '＋ neu bestimmt'}</button></td>
+      <td><input type="text" value="${esc(d.anm)}" placeholder="–" onchange="umzZyl[${i}].anm=this.value" /></td>
+      <td><button class="del-row" onclick="removeUmzZyl(${d.id})">×</button></td>
+    </tr>`).join('') : `<tr class="empty-row"><td colspan="9">Noch keine Zylinder – Räume oben wählen oder „Zylinder aus Liste wählen“.</td></tr>`;
+  kb.innerHTML = umzKeys.length ? umzKeys.map((d, i) => `
+    <tr>
+      <td style="color:var(--light);font-size:11px;font-weight:700;">${i+1}.</td>
+      <td><input type="text" value="${esc(d.nr)}" placeholder="A24.001" style="font-family:monospace" onchange="umzKeys[${i}].nr=this.value;updateProgress()" /></td>
+      <td><input type="text" value="${esc(d.zweck)}" placeholder="Büroschlüssel …" onchange="umzKeys[${i}].zweck=this.value" /></td>
+      <td style="text-align:center;"><input type="number" value="${esc(d.anz)}" min="1" style="width:56px;text-align:center;" onchange="umzKeys[${i}].anz=this.value" /></td>
+      <td style="white-space:nowrap;"><button class="bef-btn umz-act ${UMZ_AKT_CLS[d.aktion]}" onclick="cycleUmzKey(${i})" title="Antippen zum Wechseln">${UMZ_AKT_TXT[d.aktion]}</button></td>
+      <td><input type="text" value="${esc(d.anm)}" placeholder="–" onchange="umzKeys[${i}].anm=this.value" /></td>
+      <td><button class="del-row" onclick="removeUmzKey(${d.id})">×</button></td>
+    </tr>`).join('') : `<tr class="empty-row"><td colspan="7">Noch keine Schlüssel – über die Schaltfläche unten hinzufügen.</td></tr>`;
+}
+function addUmzKey() { umzKeys.push({ id: uid(), nr: '', zweck: '', anz: '1', aktion: 'bleibt', grp: '', anm: '' }); renderUmz(); updateProgress(); }
+function removeUmzKey(id) { umzKeys = umzKeys.filter(r => r.id !== id); renderUmz(); updateProgress(); }
+function cycleUmzKey(i) { umzKeys[i].aktion = UMZ_AKT[(UMZ_AKT.indexOf(umzKeys[i].aktion) + 1) % UMZ_AKT.length]; renderUmz(); }
+function addUmzKeys(chosen) {
+  chosen.forEach(it => {
+    const x = it.data;
+    umzKeys.push({ id: uid(), nr: x.mech ? 'Mech. ' + x.nr : x.nr, zweck: x.mech ? '' : 'Büroschlüssel', anz: '1', aktion: 'bleibt', grp: x.code, anm: '' });
+  });
+  renderUmz(); updateProgress();
+}
+
+/* ── Briefkästen wählen ── */
+let bkAnzAuto = false;
+function openBkPicker() {
+  const have = new Set(bkRows.map(r => rkey(r.nr)));
+  const items = BK_DATA.map(([n, er], i) => {
+    const ab = n <= 56;
+    return { i, title:`Briefkasten ${n}`, sub:`Schlüssel ${er}`, group: ab ? 'Bauteil A & B · Nr. 1–56' : 'Bauteil C · Nr. 57–104',
+      cats:[ab ? 'AB' : 'C'], search:(`briefkasten bk ${n} ${er} ${er.replace(' ', '')}`).toLowerCase(),
+      done: have.has(rkey(er)), data:{ n, er } };
+  });
+  openPicker({
+    title: 'Briefkasten auswählen', items,
+    chips: [{id:'all',label:'Alle'},{id:'AB',label:'Bauteil A & B'},{id:'C',label:'Bauteil C'}],
+    onConfirm: addBKFromPicker,
+  });
+}
+function addBKFromPicker(chosen) {
+  const typ = document.getElementById('protokolltyp').value;
+  const status = typ === 'Rückgabe-Protokoll' ? 'zurueck' : 'uebergeben';
+  chosen.forEach(it => {
+    bkRows.push({ id: uid(), nr: it.data.er, lage: `Briefkasten Nr. ${it.data.n}`, anz: '1', datum: today(), status, anm: '' });
+  });
+  renderBK(); syncBkCount(); updateProgress();
+}
+function syncBkCount() {
+  const sel = document.getElementById('bkAnzahl');
+  if (!sel) return;
+  if (!sel.value || bkAnzAuto) {
+    sel.value = bkRows.length === 0 ? '' : (bkRows.length === 1 ? 'Ein Briefkasten' : 'Mehrere Briefkästen');
+    bkAnzAuto = bkRows.length > 0;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PROGRESS
+   Vollständig wenn:
+   - Datum gesetzt
+   - Mieter eingetragen
+   - Alle Raumname vergeben
+   - Alle Checklisten-Felder ausgefüllt (ok/nok/na)
+   - Alle HKV: Stand + Ablesedatum eingetragen
+   - Alle Stromzähler: Stand + Ablesedatum eingetragen
+   - Alle Schlüssel: Status gesetzt (zurück oder verlust)
+═══════════════════════════════════════════════════════════ */
+function updateProgress() {
+  const L = [];
+  L.push(!!document.getElementById('datum').value);
+  L.push(!!document.getElementById('mieter').value.trim());
+
+  if (mods.check) rooms.forEach(r => L.push(!!r.name.trim()));
+  if (mods.hkv)   hkvRows.forEach(d => { L.push(String(d.stand).trim() !== ''); L.push(!!d.ablesung); });
+  if (mods.strom) stromRows.forEach(d => { L.push(String(d.stand).trim() !== ''); L.push(!!d.ablesung); });
+  if (mods.key)   keyRows.forEach(d => L.push(document.getElementById('protokolltyp').value === 'Übergabe-Protokoll' ? !!d.ausgabe : (d.status === 'zurück' || d.status === 'verlust')));
+  if (mods.umz) {
+    L.push(!!umz.von.trim()); L.push(!!umz.nach.trim()); L.push(!!umz.datum);
+    umzZyl.forEach(d => L.push(!!String(d.nrNeu).trim()));
+    umzKeys.forEach(d => L.push(!!String(d.nr).trim()));
+  }
+  if (mods.bk) {
+    L.push(!!document.getElementById('bkAnzahl').value);
+    L.push(bkRows.length > 0);
+    bkRows.forEach(d => { L.push(!!String(d.nr).trim()); L.push(String(d.anz).trim() !== ''); L.push(!!d.status); });
+  }
+  if (mods.nach) {
+    L.push(nachRows.length > 0);
+    nachRows.forEach(d => { L.push(!!d.datum); L.push(!!String(d.nr).trim()); L.push(String(d.anz).trim() !== ''); });
+  }
+  if (mods.hinw) {
+    L.push(document.getElementById('chkHinweise').checked);
+    L.push(document.getElementById('chkBestaetigung').checked);
+  }
+
+  const total = L.length;
+  const done  = L.filter(Boolean).length;
+  const pct   = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('prog-bar').style.width = pct + '%';
+  document.getElementById('doneBanner').classList.toggle('show', total > 2 && done === total);
+}
+document.addEventListener('input',  () => updateProgress());
+document.addEventListener('change', () => updateProgress());
+
+/* ═══════════════════════════════════════════════════════════
+   SIGNATURES
+═══════════════════════════════════════════════════════════ */
+function initPad(id) {
+  const cvs = document.getElementById(id);
+  const ctx = cvs.getContext('2d');
+  let drawing = false, lx = 0, ly = 0;
+  function resize() {
+    const r = cvs.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cvs.width  = r.width  * dpr;
+    cvs.height = r.height * dpr;
+    ctx.scale(dpr, dpr);
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  }
+  resize();
+  const pos = e => { const r = cvs.getBoundingClientRect(), s = e.touches ? e.touches[0] : e; return { x: s.clientX - r.left, y: s.clientY - r.top }; };
+  cvs.addEventListener('mousedown',  e => { e.preventDefault(); drawing = true; const p = pos(e); lx = p.x; ly = p.y; });
+  cvs.addEventListener('mousemove',  e => { if (!drawing) return; const p = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke(); lx = p.x; ly = p.y; });
+  cvs.addEventListener('mouseup',    () => { drawing = false; });
+  cvs.addEventListener('mouseleave', () => { drawing = false; });
+  cvs.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = pos(e); lx = p.x; ly = p.y; }, { passive: false });
+  cvs.addEventListener('touchmove',  e => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(p.x, p.y); ctx.stroke(); lx = p.x; ly = p.y; }, { passive: false });
+  cvs.addEventListener('touchend',   () => { drawing = false; });
+}
+function clearSig(id) {
+  const c = document.getElementById(id);
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MISC
+═══════════════════════════════════════════════════════════ */
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+function updateTitle() {
+  const typ = document.getElementById('protokolltyp').value;
+  document.getElementById('hdrDocTitle').textContent = typ;
+  const kind = typ === 'Übergabe-Protokoll' ? 'Übergabe' : (typ === 'Rückgabe-Protokoll' ? 'Rückgabe' : '');
+  const kt = document.getElementById('keyTable'); if (kt) kt.classList.toggle('kt-ue', typ === 'Übergabe-Protokoll');
+  const keyTitle = document.getElementById('keySecTitle');
+  if (keyTitle) keyTitle.textContent = kind ? 'Schlüssel-' + kind : 'Schlüssel';
+  const bkTitle = document.getElementById('bkSecTitle');
+  if (bkTitle) bkTitle.textContent = kind ? 'Briefkasten-' + kind : 'Briefkasten';
+}
+function markEmptyDateFields() {
+  // Markiert leere Datumsfelder, damit der Platzhalter (tt.mm.jjjj) im Druck ausgeblendet wird,
+  // OHNE appearance:none zu verwenden (das würde in Safari auch ausgefüllte Werte beim Drucken verstecken).
+  document.querySelectorAll('input[type="date"]').forEach(inp => {
+    inp.classList.toggle('print-empty', !inp.value);
+  });
+  // Leere optionale Felder (Dokument-/Mietvertragsnummer) im Druck ausblenden
+  document.querySelectorAll('.field.opt').forEach(f => {
+    const i = f.querySelector('input');
+    f.classList.toggle('print-hide', !i || !i.value.trim());
+  });
+  // Leere Tabellen-Bereiche nicht mitdrucken
+  const filled = { hkv:hkvRows.length, strom:stromRows.length, key:keyRows.length, zyl:zylinderRows.length,
+                   bk: bkRows.length || document.getElementById('bkAnzahl').value, nach:nachRows.length, umz: umzZyl.length + umzKeys.length + (umz.von || umz.nach ? 1 : 0) };
+  Object.keys(filled).forEach(k => {
+    const el = document.getElementById('mod-' + k);
+    if (el) el.classList.toggle('print-hide-mod', !filled[k]);
+  });
+  try { rememberMeters(); } catch (e) {}
+}
+function syncInputValuesForPrint() {
+  // Safari übernimmt beim Drucken teils nicht den live getippten Wert dynamisch erzeugter
+  // Felder, sondern das ursprüngliche HTML-value-Attribut. Deshalb hier vor dem Druck bei
+  // allen Text-/Nummer-Feldern das Attribut explizit auf den aktuellen Wert setzen
+  // (betrifft u. a. Raumnamen, HKV/Strom/Schlüssel/Zylinder-Zeilen).
+  document.querySelectorAll('input[type="text"], input[type="number"]').forEach(inp => {
+    inp.setAttribute('value', inp.value);
+  });
+  // Auch das noch fokussierte Feld verlassen, damit iOS Safari den zuletzt getippten
+  // Wert sicher committet, bevor der Druckdialog öffnet.
+  if (document.activeElement && typeof document.activeElement.blur === 'function') {
+    document.activeElement.blur();
+  }
+}
+window.addEventListener('beforeprint', markEmptyDateFields);
+window.addEventListener('beforeprint', syncInputValuesForPrint);
+
+function savePDF() {
+  if (window.self !== window.top) {
+    alert('Bitte die Datei direkt in Safari öffnen (nicht in der App-Vorschau), um das PDF zu speichern.');
+    return;
+  }
+  markEmptyDateFields();
+  syncInputValuesForPrint();
+  window.print();
+}
+function resetForm() { if (confirm('Alle Eingaben zurücksetzen?')) location.reload(); }
+function openEmailModal() {
+  const m = document.getElementById('mieter').value || 'Mieter';
+  const d = document.getElementById('datum').value || '';
+  const t = document.getElementById('protokolltyp').value;
+  document.getElementById('emailSubject').value = `${t} ${d} – ${m} – MAFINEX`;
+  document.getElementById('emailModal').classList.add('open');
+}
+function closeEmailModal() { document.getElementById('emailModal').classList.remove('open'); }
+function sendEmail() {
+  const to = encodeURIComponent(document.getElementById('emailTo').value);
+  const cc = encodeURIComponent(document.getElementById('emailCC').value);
+  const s  = encodeURIComponent(document.getElementById('emailSubject').value);
+  const b  = encodeURIComponent(document.getElementById('emailBody').value);
+  closeEmailModal();
+  // Schritt 1: PDF-Druckdialog öffnen
+  markEmptyDateFields();
+  syncInputValuesForPrint();
+  window.print();
+  // Schritt 2: nach dem Druckdialog E-Mail-Client öffnen
+  // (setTimeout gibt dem Druckdialog Zeit zum Öffnen/Schließen)
+  setTimeout(() => {
+    window.location.href = `mailto:${to}?cc=${cc}&subject=${s}&body=${b}`;
+  }, 1000);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('datum').value = new Date().toISOString().slice(0, 10);
+
+  // Start with one empty room
+  addRoom();
+
+  // Empty tables
+  renderHKV();
+  renderStrom();
+  renderKeys();
+  renderZylinder();
+  renderBK();
+  renderNach();
+  applyModules();
+  updateMemoInfo();
+
+  // iPad-Hinweis anzeigen wenn in eingebettetem Frame
+  if (window.self !== window.top) {
+    const hint = document.getElementById('ipadHint');
+    if (hint) hint.style.display = 'block';
+  }
+
+  // Titel sync beim Start
+  updateTitle();
+
+  // Signature pads
+  initPad('sigMieter');
+  initPad('sigVermieter');
+
+  // Sync mieter name → signature label removed (field is now directly editable)
+
+  updateProgress();
+});
+</script>
+</body>
+</html>
